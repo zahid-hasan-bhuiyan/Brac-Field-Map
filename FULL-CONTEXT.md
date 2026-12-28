@@ -4,7 +4,7 @@
 > You are a senior full-stack developer and system analyst. Read every document in this package (or FULL-CONTEXT.md) and look at assets/dashboard-reference.png. Continue the BRAC Field Map project from the code in code/. First reply with your understanding and a plan for the next step, then build one step at a time (05-roadmap). Do not break working flows. Ask only about items in 06 "Open questions" that block you; otherwise state your assumption and continue.
 
 ## Reading order
-01 context, 02 requirements, 03 UI spec, 04 system design, 05 roadmap and tests, 06 decisions/risks/questions, 07 current code, 08 references.
+01 context, 02 requirements, 03 UI spec, 04 system design, 05 roadmap and tests, 06 decisions/risks/questions, 07 current code, 08 references. `09-proposal.md` is the client-facing proposal and cost sheet (the deliverable).
 FULL-CONTEXT.md is all of these plus the source code in one file. Attach the screenshot separately if the AI takes images.
 
 ## Working rules
@@ -166,7 +166,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet.
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Proposal + cost sheet written (`09-proposal.md`), demo script below, live demo deployed. Remaining polish:** original icons/illustration, BAO/CO app pill row from the screenshot, real Maps key - needs owner assets (06 open question 6).
 
 # Acceptance tests
 - CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
@@ -192,8 +192,22 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 - Browser: list order = Shapla (9:00 AM) → Koruna (10:30 AM) → Amena (overdue) → nearest-neighbour for the rest; route card "3 stops · 0.7 km · about 14 min · 3 without a pin" with a correct multi-stop Google Maps URL; BM third stat is a button → Coverage screen (43%, 3/7, 1 overdue, 0 waiting review, Amena overdue row, 4 gap rows incl. the other CDO's client and a VO), Back returns to the list; "DCS Web (AM/RM)" pill hides the phones, prefilled `00000401` / `1234`, dashboard with 4 stat cards, branch table, 4 map markers (pink pinned, red overdue on top), overdue + gap lists; layer chips toggle markers/lists both ways; CDO visit + "Pin is wrong" regression still works and the BM review card appears; console clean; demo reset leaves the sample day ready.
 - Not tested: real Maps key (route opens Google Maps but was not clicked through), a real phone, 360 px, multi-branch sample data (only one branch is seeded).
 
-# Demo script
-Open the dashboard -> Field Map -> pick a client with no pin -> Collection saved -> save location with a landmark -> show BM phone updating -> Navigate -> show coverage.
+# Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
+Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
+1. **Dashboard** (30 s): "All Apps" shows the CDO and BM phones exactly like the DCS dashboard; point out the new "Field Map" tile with the "new" badge. Both phones are already logged in (demo account prefilled: CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
+2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, Open in Google Maps), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere.
+3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
+4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
+5. **BM sees it live** (40 s): look at the BM phone (10 s poll) -> Rahima appears with the new pin; BM's stat card "Branch pinned" went up; BM does not see Collection rows (CDO's job) but sees the same branch coverage.
+6. **Moved pin -> exceptions** (90 s): back to Salma on the CDO phone -> "Pin is wrong" -> Save location -> toast "sent to BM for review"; on the BM phone the review card appears with Accept / Redo. Tap **Redo** -> old pin is kept active, the CDO card shows "BM: redo pin". (Optional: capture again and tap **Accept** -> confirmed.)
+7. **Visit confirms the pin** (45 s): open Amena (pin captured yesterday, 39 m away) -> "Visit done" -> toast -> tag turns **confirmed** (rule 2: only a visit on another day confirms). On a pin captured today the visit does not confirm it.
+8. **Route** (30 s): back on the Field Map list -> "Today's route" -> "Open in Google Maps" opens the multi-stop two-wheeler route in Google Maps.
+9. **Coverage for the BM** (40 s): tap "Branch pinned" on the BM phone -> Coverage screen: 43%, 3/7 have a pin, 1 overdue, pins waiting for review, weak (overdue) areas and gaps (no pin yet) lists.
+10. **DCS Web (AM/RM)** (60 s): click the "DCS Web (AM/RM)" pill -> log in (00000401 / 1234) -> four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, branch table, overdue and gap lists. Toggle the layers. Log out.
+11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates.
+12. **Reset** (15 s): "Reset sample data" -> six-row sample day restored.
+
+If asked about the map: the demo uses a sketch map because no Maps key is committed; pasting a key in code/js/config.js switches to the real Google map with the same screens.
 
 # Pilot (Proposed)
 Measure search time for 1-2 weeks, then pilot in 2 branches for 4 weeks and compare.
@@ -286,6 +300,18 @@ Tested in the browser: list order and route card (3 stops · 0.7 km · ~14 min, 
 
 Not tested: clicking through to real Google Maps, a real phone, 360 px, more than one seeded branch.
 
+## Step 5 status (2026-12-28: proposal + cost sheet + demo script + live deploy done; polish partly open)
+Done:
+- **`09-proposal.md`** — client-facing proposal: problem, what is live, rules, architecture, privacy, rollout, success measures, cost sheet (demo / 2-branch pilot / 300 staff / 1,000 staff), timeline, risks, asks. All prices marked as estimates to re-check.
+- **Demo script** in 05: a 12-step, ~7-minute walkthrough with expected results, usable on the live link.
+- **Live deploy** on Render: https://brac-field-map.onrender.com (auto-deploy from `main`; selftest 69/69 before Step 5).
+- **Seed data**: already demo-ready (6 visits, 3 pinned, 1 overdue, 4 gaps, 2 VOs, 4 accounts incl. AM), reset from the app.
+
+Still open for polish (needs owner assets / decisions):
+- Pixel-perfect match to the screenshot: original icons, the three-seated-people illustration, the BAO/CO app pills and the extra top-bar pills ("DABI All Apps", "Fingerprint device: Connected", "Reset biometric") — the mock currently has only the working pills.
+- Real Google Maps key (sketch map until then), real phone camera/GPS test, 360 px device test, storage-full rollback test.
+- Proposal cost numbers need a pricing re-check before sharing outside (Google Maps per-SKU pricing, Render plans, Postgres).
+
 ## Fixed in Step 1
 1. A pin is confirmed only by a visit on a later day, never by the same visit (rule 2 in 04).
 2. "Redo" restores the old pin and keeps it active; every replaced pin is kept in `r.history` (audit, rule 3).
@@ -312,6 +338,145 @@ Not tested: clicking through to real Google Maps, a real phone, 360 px, more tha
 - Pricing categories: https://developers.google.com/maps/billing-and-pricing/pricing-categories (Essentials SKUs have 10,000 free calls a month)
 - Bangladesh Personal Data Protection Act 2026 (employer-focused summary): https://www.legal500.com/intelligence/bangladesh/privacy/what-bangladeshs-personal-data-protection-act-2026-means-for-employers
 - BRAC mapping of its own presence (older project): https://innovation.brac.net/blog/?p=795
+# 09. Proposal — BRAC Field Map
+
+Prepared for: BRAC Microfinance (DABI / DCS) · Date: 2026-12-28 · Status: draft for owner review
+All numbers marked "estimate" must be re-checked before any purchase; prices change.
+
+## 1. Executive summary
+When a BM rides out to a registered client's house or a VO (Village Organization) for loan follow-up, they often cannot find it and waste time asking people and showing photos. Field Map adds client and VO locations to the existing DCS apps (CDO and BM) and a coverage view for managers. It is built as a working, live web demo: https://brac-field-map.onrender.com
+
+- No new workload for CDO or BM: a pin is saved with 1-2 taps at the house, no typing, no consent checkbox (owner decision).
+- A pin is trusted only after a later visit confirms it; moved pins go to the BM as exceptions; nothing is ever deleted (audit).
+- Collection never depends on the feature: no GPS, no network or no pin still saves the collection (N4).
+- Managers see coverage %, gaps (owners with no pin) and weak (overdue) areas per branch.
+
+## 2. The problem (owner, seen on a field visit)
+- BMs cannot find registered clients and VOs during follow-up visits; time is lost asking neighbours and showing photos.
+- Management has no view of where clients are, which areas are covered and where overdue clients cluster.
+- Wider goal supported: the owner's target to cut BM workload by at least 20% through automation and delegation. Field Map contributes the "find the client / plan the route" part; it does not solve DCS bugs, punch attendance or loan-process automation.
+
+## 3. What is built and live now
+Live demo (sample data only, never real client data): **https://brac-field-map.onrender.com**
+Demo logins: CDO `00000101` / BM `00000201` / AM for the DCS Web panel `00000401` (PIN `1234` for all). "Reset sample data" restores the six-row sample day.
+
+| Area | Status in the demo | Requirement |
+|---|---|---|
+| Field Map tile on CDO and BM dashboards | Live | F1, F2 |
+| Visit list in rule-5 order (VO meetings by time, then overdue, then nearest-neighbour) | Live | F11 |
+| One-tap pin at the house (sketch map without a key, real Google Maps with a key) | Live | F3, F4 |
+| One-tap pin on admission; "pin later" never blocks | Live | F5 |
+| Prompt after a visit when no pin exists | Live | F6 |
+| Location on the client / VO profile; "Navigate" opens Google Maps | Live | F7, F8 |
+| VO meeting place pin with day, time and member count | Live | F9 |
+| Wrong-pin correction; moved pins > 50 m flagged to BM; Accept / Redo keeps the old pin | Live | F10 |
+| "Today's route" card with one multi-stop Google Maps link | Live | F12 |
+| Coverage, gaps and overdue areas: BM phone screen + "DCS Web (AM/RM)" panel with map layers | Live | F13 |
+| Login, roles (CDO / BM / AM) enforced on the server | Live | F15 |
+| Offline queue that syncs once when the network returns | Live | F16 |
+| Optional landmark and house photo (shrunk to 640 px JPEG) | Live | F17 |
+| CDO's pin appears on the BM phone within 10 s (two phones, one browser) | Live | F14 |
+
+Deliberately not in the demo yet: BAO / CO app, real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, real Maps key (sketch map), route optimisation with real roads, original icons and illustration from the DCS app.
+
+## 4. How it works (business rules)
+1. **Capture only on a tap.** Accuracy 30 m or better -> "unconfirmed"; worse -> "approximate" and the capture is asked for again on the next visit.
+2. **A later visit confirms.** A visit on another day, within 50 m, turns "unconfirmed" into "confirmed". Same-day visits never confirm.
+3. **Moved pins go to the BM.** A new pin more than 50 m from the old one is "flagged". The BM taps Accept (new pin confirmed) or Redo (old pin becomes active again, CDO sees "BM: redo pin"). Every replaced pin stays in the database for audit - nothing is deleted.
+4. **BM sees exceptions only.** No approval queue for normal pins.
+5. **Visit order:** VO meetings by time, then overdue (closest first), then nearest-neighbour from the current position.
+6. **Collection never waits for Field Map.** No GPS, no network, no pin: the collection still saves.
+
+| Role | Sees | Can do |
+|---|---|---|
+| CDO | Own VOs and clients | Pin, capture, admit, collections, visits |
+| BM | Whole branch | Everything a CDO can (branch scope) + Accept / Redo + coverage screen (gaps, overdue) |
+| AM / RM | All branches (aggregated + coverage points) | DCS Web panel: coverage table, overdue layer, gap list |
+
+**Offline.** Each phone caches today's list and queues every write in order with a client-made request_id; on reconnect the queue drains and the server de-duplicates (idempotent replay). The list shows an offline banner, then a "Synced" toast.
+
+## 5. Architecture
+- **Demo (this repo):** one Node 24 file (`server/index.js`, zero npm dependencies) serving the static app and a REST API under `/api`, with SQLite (`node:sqlite`) for storage; scrypt PIN hashes and HMAC-signed 12 h tokens. App: plain HTML/CSS/JS (no framework, no build step). Hosted on Render (free plan) with auto-deploy from GitHub.
+- **Production target (proposed):** the same Store interface as a module inside the existing DCS app; REST API behind the DCS auth; PostgreSQL instead of SQLite; HTTPS; PWA/service worker for offline if DCS allows it. The UI and the API in this repo are the reference implementation.
+- **Maps:** Google Maps JavaScript API with a demo key (free, prototyping limits). Without a key a sketch map is drawn so the demo works offline. The key must be restricted (website referrer / app bundle) and never committed.
+
+## 6. Data and privacy
+- No background tracking: the location is read only when the staff member taps capture or opens the map.
+- Demo uses **sample data only**; no real client data is or should be entered.
+- Production must add: HTTPS, real staff authentication, access log, retention period and consent handling. The owner removed the consent checkbox from the capture screen; the consent is proposed to be taken once in the admission form - **legal review under Bangladesh's Personal Data Protection Act 2026 is recommended before the pilot.**
+- Access is role-checked on the server (CDO: own records; BM: branch; AM/RM: coverage only). A CDO cannot read another CDO's client (tested: 403).
+
+## 7. Rollout plan
+| Phase | What | Exit criteria |
+|---|---|---|
+| 0. Demo review (now) | Owner walks the live demo with the demo script (05): CDO phone, BM phone, DCS Web panel, offline queue, reset | Owner approves the flow and the two open decisions (BM list hides collections; consent position) |
+| 1. Integration spike (2-3 weeks) | DCS technical contact confirms stack and API access; wire the Store interface to DCS APIs and auth | One branch reads and writes real locations in a staging copy of DCS |
+| 2. Pilot (4 weeks) | 2 branches (1 urban, 1 rural suggested): CDOs pin during normal collection visits, BMs use route and review cards; measure before/after | Success measures met or a clear path |
+| 3. Decision | Scale, adjust or stop; cost sheet refreshed with real map usage | Go/no-go |
+
+No new devices: staff use the phones they already carry. No separate survey: existing clients are pinned during normal visits, VOs first.
+
+## 8. Success measures (proposed)
+- Minutes spent finding a client per visit: baseline for 1-2 weeks, then compare after the pilot. **Target: at least 3 minutes saved per follow-up visit.**
+- Share of clients and VOs with a pin: **target 80% of active clients within 2 months**, 100% of VOs within 1 month.
+- Wrong-pin rate (flagged pins / all new pins): **keep below 5%**; every flag is reviewed.
+- Extra taps per collection/visit: **at most 2**, no typing (measured by design and spot checks).
+- Visits completed per BM per day: compare before/after.
+- No collection blocked by Field Map (N4): zero incidents.
+
+## 9. Cost sheet (estimates in USD, verify before purchase)
+Assumptions: Google Maps JavaScript API "Dynamic Maps" has 10,000 free loads per month per SKU, then about $7 per 1,000 loads (check the current pricing page); the list screen loads the map only when Field Map is opened (about 15 loads per staff per working day, 26 days). 300 staff = 2 CO areas, 1,000 staff = a division-sized rollout.
+
+| Item | Demo (now) | Pilot (2 branches, ~15 staff) | 300 field staff | 1,000 field staff |
+|---|---|---|---|---|
+| App hosting (Render) | $0 (free plan, sleeps when idle) | $0-7 / month | $7-25 / month | $25-50 / month |
+| Database | SQLite file in the app | SQLite / free Postgres | ~$10-25 / month | ~$25-50 / month |
+| Google Maps loads | $0 (demo key or sketch map) | ~6-8k loads/mo -> **$0** (inside 10k free) | ~117k loads/mo -> **~$750 / month** | ~390k loads/mo -> **~$2,660 / month** |
+| Domain | $0 | ~$12 / year | ~$12 / year | ~$12 / year |
+| Devices | existing laptops/browser | existing staff phones | existing | existing |
+| Training | - | 1 session per branch (~2 h) | per branch, ongoing |  per branch, ongoing |
+| Development | demo delivered | 3-6 dev-weeks to productionise (estimate; refine once DCS stack is known) | - | - |
+| **Recurring cash (excl. staff)** | **$0** | **~$0-20 / month** | **~$800-850 / month** | **~$2,700-2,800 / month** |
+
+Map cost is the dominant line at scale. Likely savings (to evaluate in the pilot): show a static map image or town name in the list and load the interactive map only on tap; cache map tiles on the device; switch to OpenStreetMap (self-hosted tiles) or Barikoi (Bangladesh provider) behind the same MapView wrapper. Sketch map works with no key at all, so a full rollback is always possible at $0 map cost.
+
+## 10. Timeline (estimate)
+| Week | Milestone |
+|---|---|
+| 0 | Demo review with the owner (this live link) - decisions on the open questions |
+| 1-3 | DCS integration spike in a staging copy; real auth; PostgreSQL; HTTPS; real Maps key restricted |
+| 4-7 | Pilot in 2 branches; baseline measured in week 4 before staff start capturing |
+| 8 | Results review against the success measures; go/no-go for scale |
+
+## 11. Risks and mitigations
+| Risk | Mitigation |
+|---|---|
+| Weak GPS or weak network | "approximate" status, capture asked again on the next visit, offline queue |
+| Wrong or fake pins | confirmation by a later visit, BM review of moved pins, full audit history (never delete) |
+| Staff feel tracked | capture only on tap, no background tracking, no location when the app is closed |
+| Personal data protection | admission-form consent proposed, legal review before the pilot, retention period, role-based access |
+| DCS has bugs or no API access | Field Map is a separate module behind a feature switch; the demo stands alone |
+| Map cost at scale | measure loads in the pilot; static-map fallback; OSM / Barikoi comparison |
+| Coverage "gaps" misread | a missing pin means "not pinned yet", not "no client there"; gaps also need household data |
+
+## 12. Decisions and access needed from BRAC
+1. DCS technology stack and whether it can expose APIs or a module slot (biggest unknown - drives integration effort).
+2. Does BAO / CO need Field Map (the BAO app shows only DCS today)?
+3. Can the location prompt appear right after collection in the real app?
+4. Who approves client-location consent and the retention period (legal review)?
+5. Is branch or VO coordinate data already available inside BRAC?
+6. Original icons, illustration and logo for pixel-perfect UI.
+7. Confirm: BM's visit list hides "Collection" rows (CDO's job) while BM still sees branch coverage and flagged pins.
+8. Go/no-go for the 2-branch pilot and a DCS technical contact for the integration spike.
+
+## 13. The ask
+- 30 minutes to walk the live demo: https://brac-field-map.onrender.com
+- A DCS technical contact for the 2-3 week integration spike
+- Approval for a 4-week, 2-branch pilot with the success measures above
+
+The demo runs today with zero running cost (Render free plan, sketch map). Everything in this proposal is testable on the live link; the supporting detail is in docs 01-07 of this package.
+
+
 
 # 09. Source code
 
@@ -1083,6 +1248,115 @@ function PhoneApp(root, role) {
 }
 ````
 
+## code/js/web.js
+````
+// DCS Web (AM/RM) — the management view from the reference screenshot (03):
+// one wide panel with coverage per branch, gaps (owners with no pin), weak
+// (overdue) areas and a map with layer toggles (F13). Same login and Store as
+// the phones; the server only lets BM / AM / RM read coverage.
+function WebApp(root) {
+  const S = Store.make("AM");
+  let cov = null, loading = false;
+  let code = "00000401", pin = "1234";            // demo account, prefilled like the phones
+  let layers = { points: true, overdue: true, gaps: true };
+  const map = MapView();
+  root.innerHTML = `<div class="webhead"><b>DCS Web (AM/RM)</b><span class="websub">Field Map · coverage and exceptions</span><span class="webspace"></span><span class="webwho"></span></div><div class="webbody"></div>`;
+  const body = root.querySelector(".webbody"), who = root.querySelector(".webwho");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const toast = m => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; root.append(t); setTimeout(() => t.remove(), 2400); };
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    try { cov = await S.coverage(); }
+    catch (e) { cov = { error: e.message }; }
+    loading = false;
+    render();
+  }
+
+  // pink = pinned point, red = overdue client (drawn on top when the layer is on)
+  const mapRows = () => {
+    const rows = [];
+    ((cov && cov.branches) || []).forEach(b => {
+      if (layers.points) b.points.forEach(p => rows.push({ name: p.name, pin: { lat: p.lat, lng: p.lng }, tone: "#e91e78" }));
+      if (layers.overdue) b.overdue.filter(o => o.lat !== null && o.lng !== null)
+        .forEach(o => rows.push({ name: o.name, pin: { lat: o.lat, lng: o.lng }, tone: "#d5122b" }));
+    });
+    return rows;
+  };
+
+  const loginView = () => `<div class="center pad"><h2>DCS Web (AM/RM)</h2><small>Management view: coverage, gaps and weak areas</small>
+    <div class="auth">${S.loginErr ? `<p class="err">${esc(S.loginErr)}</p>` : ""}
+    <label class="fld">Staff code<input id="wCode" type="text" value="${esc(code)}" autocomplete="off"></label>
+    <label class="fld">PIN<input id="wPin" type="password" inputmode="numeric" value="${esc(pin)}"></label>
+    <button class="btn pri" data-a="wlogin">Log in</button>
+    <span class="dim">Demo account is filled in — just tap Log in.</span></div></div>`;
+
+  function dashboard() {
+    if (!cov) return `<div class="center pad"><p><span class="spin"></span>Loading coverage…</p></div>`;
+    if (cov.error) return `<div class="center pad"><h2>Cannot reach the server</h2><p>${esc(cov.error)}</p><p><code>node server/index.js</code></p><button class="btn pri" data-a="wretry">Try again</button></div>`;
+    const bs = cov.branches || [];
+    const tot = bs.reduce((a, b) => ({ owners: a.owners + b.owners, pinned: a.pinned + b.pinned, overdue: a.overdue + b.overdue_count, review: a.review + b.review_count }), { owners: 0, pinned: 0, overdue: 0, review: 0 });
+    const pct = tot.owners ? Math.round(tot.pinned / tot.owners * 100) : 0;
+    const chip = (k, label) => `<button class="chip ${layers[k] ? "on" : ""}" data-a="layer" data-v="${k}">${label}</button>`;
+    const overdue = layers.overdue ? bs.flatMap(b => b.overdue.map(o => ({ ...o, branch: b.code }))) : [];
+    const gaps = layers.gaps ? bs.flatMap(b => b.gaps.map(g => ({ ...g, branch: b.code }))) : [];
+    return `<div class="pad">
+    <div class="wstats">
+      <div class="stat"><b>${pct}%</b>Branch pinned</div>
+      <div class="stat"><b>${tot.pinned}/${tot.owners}</b>Have a pin</div>
+      <div class="stat"><b>${tot.overdue}</b>Overdue</div>
+      <div class="stat"><b>${tot.review}</b>Waiting review</div>
+    </div>
+    <div class="layers">${chip("points", "Pinned points")}${chip("overdue", "Overdue")}${chip("gaps", "No-pin gaps")}</div>
+    <div class="wslot"></div>
+    <h3>All branches</h3>
+    <table class="covtable"><tr><th>Branch</th><th>Pinned</th><th>Overdue</th><th>Review</th></tr>
+    ${bs.map(b => `<tr><td>${esc(b.code)} ${esc(b.name)}</td><td>${b.pinned_pct}% (${b.pinned}/${b.owners})</td><td>${b.overdue_count}</td><td>${b.review_count}</td></tr>`).join("")}</table>
+    ${overdue.length ? `<h3>Weak (overdue) areas</h3>${overdue.map(o => `<div class="mini red"><span>${esc(o.name)}</span><small>${o.count} instalment${o.count === 1 ? "" : "s"} · ${esc(o.branch)}${o.lat === null ? " · no pin" : ""}</small></div>`).join("")}` : ""}
+    ${gaps.length ? `<h3>Gaps — no pin yet</h3>${gaps.map(g => `<div class="mini"><span>${esc(g.name)}</span><small>${g.owner_type === "vo" ? "VO" : "Client"} · ${esc(g.branch)}</small></div>`).join("")}` : ""}
+    <button class="btn" data-a="wrefresh">Refresh</button></div>`;
+  }
+
+  function render() {
+    const st = S.status;
+    who.innerHTML = st === "ready" && S.staff
+      ? `${esc(S.staff.staff_code)} - ${esc(S.staff.name)} <button class="chip" data-a="wlogout">Log out</button>`
+      : "";
+    body.innerHTML = st === "login" ? loginView()
+      : st === "loading" ? `<div class="center pad"><p><span class="spin"></span>Loading…</p></div>`
+      : st === "error" ? `<div class="center pad"><h2>Cannot reach the server</h2><p>${esc(S.errMsg || "Start the demo server and try again.")}</p><p><code>node server/index.js</code></p><button class="btn pri" data-a="wretry">Try again</button></div>`
+      : dashboard();
+    const slot = body.querySelector(".wslot");
+    if (slot) { slot.replaceWith(map.el); map.update(mapRows()); }
+    if (st === "ready" && !cov && !loading) load();      // first draw: go and get the numbers
+  }
+
+  root.addEventListener("click", e => {
+    const t = e.target.closest("[data-a]"); if (!t) return;
+    const a = t.dataset.a;
+    if (a === "wlogin") {
+      const c = body.querySelector("#wCode"), p = body.querySelector("#wPin");
+      if (c) code = c.value; if (p) pin = p.value;
+      S.login(code, pin);
+      return;
+    }
+    if (a === "wretry") { cov = null; S.boot(); return; }
+    if (a === "wlogout") { cov = null; S.logout(); return; }
+    if (a === "wrefresh") { cov = null; render(); toast("Coverage refreshed"); return; }
+    if (a === "layer") { layers[t.dataset.v] = !layers[t.dataset.v]; render(); return; }
+  });
+  root.addEventListener("input", e => {
+    if (e.target.id === "wCode") code = e.target.value;
+    if (e.target.id === "wPin") pin = e.target.value;
+  });
+  S.subscribe(render);
+  S.note(toast);
+  render();
+  S.boot();
+}
+````
+
 ## code/js/main.js
 ````
 const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); PhoneApp(el, role); return el; });
@@ -1101,4 +1375,717 @@ view(innerWidth > 800 ? "ALL" : "CDO");
 const demoGps = () => { if (CONFIG.DEMO_GPS && !Store.me) Store.locate({ ...Store.HOME, acc: 12, demo: true }); };
 navigator.geolocation?.watchPosition(p => Store.locate({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) }), demoGps, { enableHighAccuracy: true });
 setTimeout(demoGps, 2500);
+````
+
+## server/index.js
+````
+"use strict";
+/* BRAC Field Map demo server.
+   Serves the static app in ../code and the REST API designed in 04-system-design.md.
+   Node 24+ only (uses node:sqlite and node:crypto) - there is nothing to npm install:
+       node server/index.js        (or: npm start inside server/)
+   Demo data only. Never point this at real client data.
+*/
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { DatabaseSync } = require("node:sqlite");
+
+const PORT = Number(process.env.PORT || 8765);
+const CODE_DIR = path.join(__dirname, "..", "code");
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, "fieldmap.db");
+const SECRET = process.env.FIELDMAP_SECRET || "demo-only-secret-change-me";
+const TOKEN_MS = 12 * 3600 * 1000;      // token expiry (04: token expiry)
+const MAX_BODY = 3 * 1024 * 1024;       // house photos travel as base64 data URLs
+const HOME = { lat: 24.374, lng: 91.415 }; // sample branch position, Habigonj Sadar
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json" };
+
+/* ---------- small helpers ---------- */
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const meters = (a, b) => Math.round(Math.hypot((b.lat - a.lat) * 111320, (b.lng - a.lng) * 111320 * Math.cos(a.lat * Math.PI / 180)));
+const uuid = () => crypto.randomUUID();
+const send = (res, code, obj) => {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
+  res.end(body);
+};
+const fail = (res, code, errorCode, message) => send(res, code, { error: { code: errorCode, message } });
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const num = v => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/* ---------- database ---------- */
+const db = new DatabaseSync(DB_FILE);
+db.exec(`
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS branch(id INTEGER PRIMARY KEY, code TEXT, name TEXT, area_id INTEGER);
+CREATE TABLE IF NOT EXISTS staff(id INTEGER PRIMARY KEY, staff_code TEXT UNIQUE, name TEXT, role TEXT, branch_id INTEGER, pin_hash TEXT, pin_salt TEXT);
+CREATE TABLE IF NOT EXISTS vo(id INTEGER PRIMARY KEY, branch_id INTEGER, name TEXT, cdo_id INTEGER, meeting_day TEXT, meeting_time TEXT, meeting_members INTEGER);
+CREATE TABLE IF NOT EXISTS client(id INTEGER PRIMARY KEY, branch_id INTEGER, vo_id INTEGER, cdo_id INTEGER, name TEXT, member_no TEXT, admitted_at TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS location(id TEXT PRIMARY KEY, owner_type TEXT, owner_id INTEGER, lat REAL, lng REAL, accuracy_m INTEGER,
+  landmark TEXT, photo_url TEXT, status TEXT, captured_by INTEGER, captured_at TEXT, day TEXT,
+  replaced_by TEXT, prev_id TEXT, redo_requested INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS visit(id INTEGER PRIMARY KEY, client_id INTEGER, vo_id INTEGER, staff_id INTEGER, type TEXT,
+  due_amount INTEGER, overdue_count INTEGER, planned_date TEXT, done_at TEXT, done_lat REAL, done_lng REAL);
+CREATE TABLE IF NOT EXISTS request_log(request_id TEXT PRIMARY KEY, at TEXT);
+CREATE INDEX IF NOT EXISTS idx_location_owner ON location(owner_type, owner_id);
+`);
+
+const hashPin = (pin, salt) => crypto.scryptSync(String(pin), salt, 32).toString("hex");
+
+function seed() {
+  const yday = day(new Date(Date.now() - 864e5));
+  const salt = () => crypto.randomBytes(8).toString("hex");
+  const cdo1 = salt(), cdo2 = salt(), bm = salt();
+  db.exec("BEGIN");
+  try {
+    db.prepare("INSERT OR IGNORE INTO branch VALUES (1,'0456','Habigonj Sadar',1)").run();
+    const insStaff = db.prepare("INSERT OR IGNORE INTO staff(id,staff_code,name,role,branch_id,pin_hash,pin_salt) VALUES (?,?,?,?,?,?,?)");
+    insStaff.run(1, "00000101", "Test CDO", "CDO", 1, hashPin("1234", cdo1), cdo1);
+    insStaff.run(2, "00000201", "Test BM", "BM", 1, hashPin("1234", bm), bm);
+    insStaff.run(3, "00000102", "Test CDO 2", "CDO", 1, hashPin("1234", cdo2), cdo2);
+    // Step 4: the AM/RM management view (03: "DCS Web (AM/RM)") needs its own login.
+    insStaff.run(4, "00000401", "Test AM", "AM", 1, hashPin("1234", cdo2), cdo2);
+    const insVo = db.prepare("INSERT OR IGNORE INTO vo(id,branch_id,name,cdo_id,meeting_day,meeting_time,meeting_members) VALUES (?,?,?,?,?,?,?)");
+    insVo.run(1, 1, "Shapla VO", 1, "Saturday", "9:00 AM", 12);
+    insVo.run(2, 1, "Koruna VO", 1, "Monday", "10:30 AM", 9);
+    const insClient = db.prepare("INSERT OR IGNORE INTO client(id,branch_id,vo_id,cdo_id,name,member_no,admitted_at,note) VALUES (?,?,?,?,?,?,?,?)");
+    insClient.run(1, 1, null, 1, "Rahima Begum", "M-1001", "2026-01-10", null);
+    insClient.run(2, 1, null, 1, "Amena Khatun", "M-1002", "2026-02-14", null);
+    insClient.run(3, 1, null, 1, "Salma Akter", "M-1003", "2026-03-02", null);
+    insClient.run(4, 1, null, 1, "Nasima Khatun", "M-1004", day(), "New member");
+    insClient.run(5, 1, null, 3, "Momena Khatun", "M-1005", "2026-04-01", null); // another CDO: permission test
+    const insVisit = db.prepare("INSERT OR IGNORE INTO visit(id,client_id,vo_id,staff_id,type,due_amount,overdue_count,planned_date) VALUES (?,?,?,?,?,?,?,?)");
+    insVisit.run(1, null, 1, 1, "meeting", null, null, day());
+    insVisit.run(2, 1, null, 1, "collection", 1250, null, day());
+    insVisit.run(3, 2, null, 1, "followup", null, 2, day());
+    insVisit.run(4, 3, null, 1, "collection", 900, null, day());
+    insVisit.run(5, 4, null, 1, "admission", null, null, day());
+    insVisit.run(6, null, 2, 1, "meeting", null, null, day());
+    insVisit.run(7, 5, null, 3, "collection", 700, null, day());
+    const insLoc = db.prepare("INSERT OR IGNORE INTO location(id,owner_type,owner_id,lat,lng,accuracy_m,landmark,photo_url,status,captured_by,captured_at,day) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+    insLoc.run("loc-seed-1", "vo", 1, HOME.lat + 15 / 1e4, HOME.lng + 10 / 1e4, 12, "Primary school", null, "confirmed", 1, new Date(Date.now() - 864e5).toISOString(), yday);
+    insLoc.run("loc-seed-2", "client", 2, HOME.lat + 3 / 1e4, HOME.lng - 2 / 1e4, 12, "Big pond", null, "unconfirmed", 1, new Date(Date.now() - 864e5).toISOString(), yday);
+    insLoc.run("loc-seed-3", "client", 3, HOME.lat + 30 / 1e4, HOME.lng - 18 / 1e4, 12, "Mosque", null, "confirmed", 1, new Date(Date.now() - 864e5).toISOString(), yday);
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+if (!db.prepare("SELECT id FROM staff LIMIT 1").get()) seed();
+// Step 4: an existing database from before Step 3 has no AM account yet.
+{
+  const s = crypto.randomBytes(8).toString("hex");
+  db.prepare("INSERT OR IGNORE INTO staff(id,staff_code,name,role,branch_id,pin_hash,pin_salt) VALUES (4,'00000401','Test AM','AM',1,?,?)")
+    .run(hashPin("1234", s), s);
+}
+
+// Demo convenience: keep the undone sample visits on today's list when the server runs on a new day.
+db.prepare("UPDATE visit SET planned_date = ? WHERE done_at IS NULL AND planned_date < ?").run(day(), day());
+
+/* ---------- auth ---------- */
+const sign = payload => {
+  const p = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return p + "." + crypto.createHmac("sha256", SECRET).update(p).digest("base64url");
+};
+const verify = token => {
+  const [p, s] = String(token || "").split(".");
+  if (!p || !s) return null;
+  const want = crypto.createHmac("sha256", SECRET).update(p).digest("base64url");
+  if (s.length !== want.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(want))) return null;
+  try {
+    const d = JSON.parse(Buffer.from(p, "base64url").toString());
+    return d.exp < Date.now() ? null : d;
+  } catch { return null; }
+};
+function auth(req) {
+  const m = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || "");
+  const sess = verify(m && m[1]);
+  if (!sess) return null;
+  return db.prepare("SELECT s.*, b.code branch_code, b.name branch_name FROM staff s JOIN branch b ON b.id=s.branch_id WHERE s.id=?").get(sess.sid) || null;
+}
+const isManager = st => st.role === "BM" || st.role === "AM" || st.role === "RM";
+// Permissions (04): CDO sees own VOs and clients, BM sees the whole branch.
+function canAccess(st, ownerType, ownerId) {
+  const row = ownerType === "vo"
+    ? db.prepare("SELECT cdo_id, branch_id FROM vo WHERE id=?").get(ownerId)
+    : db.prepare("SELECT cdo_id, branch_id FROM client WHERE id=?").get(ownerId);
+  if (!row) return false;
+  if (isManager(st)) return row.branch_id === st.branch_id;
+  return row.cdo_id === st.id;
+}
+const ownerOf = (type, id) => (type === "vo"
+  ? db.prepare("SELECT id, name, cdo_id, branch_id FROM vo WHERE id=?").get(id)
+  : db.prepare("SELECT id, name, cdo_id, branch_id FROM client WHERE id=?").get(id));
+const activeLocation = (type, id) => withPrev(db.prepare(
+  "SELECT * FROM location WHERE owner_type=? AND owner_id=? AND replaced_by IS NULL AND status<>'rejected' ORDER BY captured_at DESC LIMIT 1"
+).get(type, id));
+// the active pin plus the pin it replaced, so "redo" can restore it without a second round trip
+function withPrev(loc) {
+  if (loc && loc.prev_id) loc.prev = db.prepare("SELECT id,lat,lng,landmark,status,day FROM location WHERE id=?").get(loc.prev_id);
+  return loc || null;
+}
+const seen = requestId => !!requestId && !!db.prepare("SELECT request_id FROM request_log WHERE request_id=?").get(requestId);
+const markSeen = requestId => { if (requestId) db.prepare("INSERT OR IGNORE INTO request_log(request_id,at) VALUES (?,?)").run(requestId, new Date().toISOString()); };
+
+/* ---------- business rules (04) ---------- */
+// rule 1: accuracy 30 m or better -> unconfirmed, worse -> approximate.
+// rule 3: a pin moved more than 50 m is flagged for the BM.
+function insertLocation(st, body) {
+  const id = str(body.id, 64) || uuid();
+  const already = db.prepare("SELECT status FROM location WHERE id=?").get(id);
+  if (already) return { duplicate: true, status: already.status };   // idempotent by uuid
+  const type = body.owner_type === "vo" ? "vo" : "client";
+  const ownerId = num(body.owner_id);
+  const lat = num(body.lat), lng = num(body.lng);
+  const accuracy = num(body.accuracy_m) ?? 999;
+  if (!ownerId || lat === null || lng === null || lat < -90 || lat > 90 || lng < -180 || lng > 180)
+    throw { code: 400, errorCode: "invalid_location", message: "lat, lng and owner are required" };
+  if (!canAccess(st, type, ownerId)) throw { code: 403, errorCode: "forbidden", message: "This record belongs to another staff member" };
+  const existing = activeLocation(type, ownerId);
+  const moved = existing && meters(existing, { lat, lng }) > 50;
+  const status = moved ? "flagged" : (accuracy > 30 ? "approximate" : "unconfirmed");
+  db.prepare(`INSERT INTO location(id,owner_type,owner_id,lat,lng,accuracy_m,landmark,photo_url,status,captured_by,captured_at,day,prev_id,redo_requested)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0)`).run(
+    id, type, ownerId, lat, lng, Math.round(accuracy), str(body.landmark, 40), str(body.photo_url, 700000) || null,
+    status, st.id, new Date().toISOString(), day(), moved ? existing.id : null);
+  if (existing) db.prepare("UPDATE location SET replaced_by=? WHERE id=?").run(id, existing.id);
+  return { status, id };
+}
+// rule 2: a visit on a later day, within 50 m, confirms an unconfirmed pin.
+function confirmByVisit(ownerType, ownerId, at, lat, lng) {
+  const loc = activeLocation(ownerType, ownerId);
+  if (!loc || loc.status !== "unconfirmed" || loc.day === day(new Date(at))) return;
+  if (meters(loc, { lat, lng }) <= 50) db.prepare("UPDATE location SET status='confirmed' WHERE id=?").run(loc.id);
+}
+
+/* ---------- routes ---------- */
+const routes = [];
+// pub = reachable without a token (only login needs that).
+const route = (method, pattern, handler, pub) => routes.push({ method, pattern, re: new RegExp("^" + pattern.replace(/:(\w+)/g, "(?<$1>[^/]+)") + "$"), handler, pub });
+
+route("POST", "/api/auth/login", (st, req, res, body) => {
+  const row = db.prepare("SELECT s.*, b.code branch_code, b.name branch_name FROM staff s JOIN branch b ON b.id=s.branch_id WHERE s.staff_code=?").get(str(body.staff_code, 20));
+  if (!row) return fail(res, 401, "invalid_credentials", "Wrong staff code or PIN");
+  const h = hashPin(body.pin, row.pin_salt);
+  if (h.length !== row.pin_hash.length || !crypto.timingSafeEqual(Buffer.from(h), Buffer.from(row.pin_hash)))
+    return fail(res, 401, "invalid_credentials", "Wrong staff code or PIN");
+  return send(res, 200, {
+    token: sign({ sid: row.id, exp: Date.now() + TOKEN_MS }),
+    staff: { id: row.id, staff_code: row.staff_code, name: row.name, role: row.role, branch: { code: row.branch_code, name: row.branch_name } },
+  });
+}, true);                                        // login works without a token
+
+route("GET", "/api/me", (st, req, res) => sendRes(st, res));
+
+route("GET", "/api/visits/today", (st, req, res) => {
+  const mine = st.role === "CDO";
+  const sql = `SELECT v.*, c.name client_name, c.note client_note, c.admitted_at, c.vo_id client_vo,
+                      o.name vo_name, o.meeting_day, o.meeting_time, o.meeting_members
+               FROM visit v LEFT JOIN client c ON c.id=v.client_id LEFT JOIN vo o ON o.id=v.vo_id
+               WHERE v.planned_date=?${mine ? " AND (c.cdo_id=? OR o.cdo_id=?)" : ""} ORDER BY v.id`;
+  const rows = mine ? db.prepare(sql).all(day(), st.id, st.id) : db.prepare(sql).all(day());
+  const items = rows.map(v => {
+    const type = v.client_id ? "client" : "vo", id = v.client_id || v.vo_id;
+    return {
+      visit: { id: v.id, type: v.type, due_amount: v.due_amount, overdue_count: v.overdue_count, done_at: v.done_at, staff_id: v.staff_id },
+      client: v.client_id ? { id: v.client_id, name: v.client_name, note: v.client_note, admitted_at: v.admitted_at, vo_id: v.client_vo } : null,
+      vo: v.vo_id ? { id: v.vo_id, name: v.vo_name, meeting_day: v.meeting_day, meeting_time: v.meeting_time, meeting_members: v.meeting_members } : null,
+      location: activeLocation(type, id) || null,
+    };
+  });
+  send(res, 200, items);
+});
+
+route("POST", "/api/locations", (st, req, res, body) => {
+  if (seen(body.request_id)) return send(res, 200, { duplicate: true });
+  const out = insertLocation(st, body);
+  markSeen(body.request_id);
+  send(res, 200, out);
+});
+
+route("POST", "/api/visits/:id/done", (st, req, res, body, m) => {
+  const v = db.prepare("SELECT * FROM visit WHERE id=?").get(Number(m.id));
+  if (!v) return fail(res, 404, "not_found", "Visit not found");
+  const type = v.client_id ? "client" : "vo", id = v.client_id || v.vo_id;
+  if (!canAccess(st, type, id)) return fail(res, 403, "forbidden", "This visit belongs to another staff member");
+  if (seen(body.request_id)) return send(res, 200, { duplicate: true });
+  const at = str(body.done_at, 40) || new Date().toISOString();
+  const lat = num(body.lat ?? body.done_lat), lng = num(body.lng ?? body.done_lng);
+  db.prepare("UPDATE visit SET done_at=?, done_lat=?, done_lng=? WHERE id=?").run(at, lat, lng, v.id);
+  if (lat !== null && lng !== null) confirmByVisit(type, id, at, lat, lng);   // rule 2
+  markSeen(body.request_id);
+  send(res, 200, { visit: { id: v.id, done_at: at } });
+});
+
+route("GET", "/api/reviews", (st, req, res) => {
+  if (!isManager(st)) return fail(res, 403, "forbidden", "Only BM / AM / RM review pins");
+  const rows = db.prepare("SELECT * FROM location WHERE replaced_by IS NULL AND status='flagged'").all();
+  send(res, 200, rows.map(n => {
+    const old = n.prev_id ? db.prepare("SELECT * FROM location WHERE id=?").get(n.prev_id) : null;
+    const owner = ownerOf(n.owner_type, n.owner_id);
+    return { location: n, old, client: owner ? { id: owner.id, name: owner.name, owner_type: n.owner_type } : null };
+  }));
+});
+
+route("POST", "/api/locations/:id/review", (st, req, res, body, m) => {
+  if (!isManager(st)) return fail(res, 403, "forbidden", "Only BM / AM / RM review pins");
+  const loc = db.prepare("SELECT * FROM location WHERE id=?").get(decodeURIComponent(m.id));
+  if (!loc) return fail(res, 404, "not_found", "Location not found");
+  if (seen(body.request_id)) return send(res, 200, { duplicate: true });   // idempotent before any state check
+  if (loc.status !== "flagged") return fail(res, 409, "not_flagged", "This pin is not waiting for review");
+  if (body.accept) {                                  // rule 3: accept the new pin
+    db.prepare("UPDATE location SET status='confirmed', redo_requested=0 WHERE id=?").run(loc.id);
+  } else {                                            // rule 3: redo keeps the old pin active
+    db.prepare("UPDATE location SET status='rejected' WHERE id=?").run(loc.id);
+    if (loc.prev_id) db.prepare("UPDATE location SET replaced_by=NULL, redo_requested=1 WHERE id=?").run(loc.prev_id);
+  }
+  markSeen(body.request_id);
+  send(res, 200, { status: body.accept ? "confirmed" : "reverted" });
+});
+
+route("POST", "/api/admissions", (st, req, res, body) => {
+  if (seen(body.request_id)) return send(res, 200, { duplicate: true });
+  const c = body.client || {};
+  const name = str(c.name, 80);
+  if (name.length < 2) return fail(res, 400, "invalid_client", "Client name is required");
+  const voId = num(c.vo_id) || null;
+  let vo = null;
+  if (voId) {
+    vo = db.prepare("SELECT * FROM vo WHERE id=?").get(voId);
+    if (!vo) return fail(res, 404, "not_found", "VO not found");
+    if (!canAccess(st, "vo", voId)) return fail(res, 403, "forbidden", "That VO belongs to another staff member");
+  }
+  const cdoId = vo ? vo.cdo_id : (st.role === "CDO" ? st.id : null);
+  const visitId = num(body.visit_id) || (db.prepare("SELECT COALESCE(MAX(id),0)+1 m FROM visit").get().m);
+  if (db.prepare("SELECT id FROM visit WHERE id=?").get(visitId)) return fail(res, 409, "duplicate_id", "That visit id already exists");
+  const note = "New member" + (vo ? " · " + vo.name : "");
+  const nextNo = "M-" + (1000 + (db.prepare("SELECT COUNT(*) c FROM client").get().c + 1));
+  const admittedAt = day();
+  let clientIdOut = 0;
+  db.exec("BEGIN");
+  try {
+    db.prepare("INSERT INTO client(id,branch_id,vo_id,cdo_id,name,member_no,admitted_at,note) VALUES (?,?,?,?,?,?,?,?)")
+      .run(null, st.branch_id, voId, cdoId, name, nextNo, admittedAt, note);
+    const clientId = db.prepare("SELECT last_insert_rowid() id").get().id;
+    db.prepare("INSERT INTO visit(id,client_id,vo_id,staff_id,type,planned_date,done_at) VALUES (?,?,NULL,?,?,?,?)")
+      .run(visitId, clientId, st.id, "admission", admittedAt, new Date().toISOString());
+    db.exec("COMMIT");
+    clientIdOut = clientId;
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+  markSeen(body.request_id);
+  let location = null;
+  if (body.location) {
+    // the pin always belongs to the client just created, whatever the client sent
+    try { location = insertLocation(st, { ...body.location, owner_type: "client", owner_id: clientIdOut }); }
+    catch (e) { location = { error: e && e.message ? e.message : "location not saved" }; }
+  }
+  send(res, 200, { client: { id: clientIdOut, name, note, admitted_at: admittedAt }, visit: { id: visitId }, location });
+});
+
+// The three numbers on top of the Field Map list, for the staff member's scope.
+// visits_left and no_pin describe the list on screen; pinned_pct is branch-wide coverage.
+route("GET", "/api/stats", (st, req, res) => {
+  const mine = st.role === "CDO";
+  const scope = mine ? ["cdo_id=?", st.id] : ["branch_id=?", st.branch_id];
+  const owners = [
+    ...db.prepare(`SELECT id FROM client WHERE ${scope[0]}`).all(scope[1]).map(r => ["client", r.id]),
+    ...db.prepare(`SELECT id FROM vo WHERE ${scope[0]}`).all(scope[1]).map(r => ["vo", r.id]),
+  ];
+  const pinned = owners.filter(([t, id]) => activeLocation(t, id)).length;
+  const rows = db.prepare(`SELECT v.done_at,
+      (SELECT 1 FROM location l WHERE l.owner_type = CASE WHEN v.client_id IS NULL THEN 'vo' ELSE 'client' END
+         AND l.owner_id = COALESCE(v.client_id, v.vo_id) AND l.replaced_by IS NULL AND l.status <> 'rejected' LIMIT 1) AS has_pin
+    FROM visit v LEFT JOIN client c ON c.id = v.client_id LEFT JOIN vo o ON o.id = v.vo_id
+    WHERE v.planned_date = ?${mine ? " AND (c.cdo_id = ? OR o.cdo_id = ?)" : " AND v.type <> 'collection'"}`)
+    .all(...(mine ? [day(), st.id, st.id] : [day()]));
+  send(res, 200, {
+    visits_left: rows.filter(r => !r.done_at).length,
+    no_pin: rows.filter(r => !r.has_pin).length,
+    owners: owners.length, pinned,
+    pinned_pct: owners.length ? Math.round(pinned / owners.length * 100) : 0,
+  });
+});
+
+// F13: management view — coverage, gaps (owners with no pin) and weak (overdue)
+// areas per branch, plus the pins waiting for review. BM / AM / RM only.
+route("GET", "/api/coverage", (st, req, res) => {
+  if (!isManager(st)) return fail(res, 403, "forbidden", "Coverage is for BM / AM / RM");
+  const branches = db.prepare("SELECT * FROM branch").all().map(b => {
+    const owners = [
+      ...db.prepare("SELECT id, name FROM client WHERE branch_id=?").all(b.id).map(r => ["client", r.id, r.name]),
+      ...db.prepare("SELECT id, name FROM vo WHERE branch_id=?").all(b.id).map(r => ["vo", r.id, r.name]),
+    ];
+    const points = [], gaps = [];
+    owners.forEach(([type, id, name]) => {
+      const loc = activeLocation(type, id);
+      if (loc) points.push({ lat: loc.lat, lng: loc.lng, status: loc.status, owner_type: type, name });
+      else gaps.push({ owner_type: type, name });          // F13 "gaps": never pinned yet
+    });
+    const overdue = db.prepare(`SELECT cl.name, COALESCE(v.overdue_count,0) n, l.lat, l.lng
+        FROM visit v JOIN client cl ON cl.id=v.client_id
+        LEFT JOIN location l ON l.owner_type='client' AND l.owner_id=cl.id AND l.replaced_by IS NULL AND l.status<>'rejected'
+        WHERE cl.branch_id=? AND v.type='followup' AND v.done_at IS NULL AND COALESCE(v.overdue_count,0)>0`)
+      .all(b.id).map(r => ({ name: r.name, count: r.n, lat: r.lat, lng: r.lng }));
+    const review = db.prepare(`SELECT COUNT(*) c FROM location l
+        WHERE l.replaced_by IS NULL AND l.status='flagged' AND (
+          (l.owner_type='client' AND l.owner_id IN (SELECT id FROM client WHERE branch_id=?)) OR
+          (l.owner_type='vo' AND l.owner_id IN (SELECT id FROM vo WHERE branch_id=?)))`).get(b.id, b.id).c;
+    const pinned = points.length;
+    return {
+      branch_id: b.id, code: b.code, name: b.name,
+      owners: owners.length, pinned,
+      pinned_pct: owners.length ? Math.round(pinned / owners.length * 100) : 0,
+      overdue_count: overdue.length, overdue, gaps, review_count: review, points,
+    };
+  });
+  send(res, 200, { branches });
+});
+
+route("POST", "/api/demo/reset", (st, req, res) => {
+  // Demo helper: put the sample data back. Never expose this on a real deployment.
+  db.exec("DELETE FROM location; DELETE FROM visit; DELETE FROM client; DELETE FROM vo; DELETE FROM staff; DELETE FROM branch; DELETE FROM request_log;");
+  seed();
+  send(res, 200, { ok: true });
+});
+
+function sendRes(st, res) {
+  send(res, 200, { staff: { id: st.id, staff_code: st.staff_code, name: st.name, role: st.role, branch: { code: st.branch_code, name: st.branch_name } } });
+}
+
+/* ---------- http server ---------- */
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0, parts = [];
+    req.on("data", c => {
+      size += c.length;
+      if (size > MAX_BODY) { reject({ code: 413, errorCode: "too_large", message: "Body too large" }); req.destroy(); return; }
+      parts.push(c);
+    });
+    req.on("end", () => {
+      if (!parts.length) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(parts).toString("utf8"))); } catch { reject({ code: 400, errorCode: "bad_json", message: "Invalid JSON body" }); }
+    });
+    req.on("error", reject);
+  });
+}
+
+function serveStatic(req, res) {
+  const url = decodeURIComponent((req.url || "/").split("?")[0]);
+  let file = path.normalize(path.join(CODE_DIR, url === "/" ? "index.html" : url));
+  if (file !== CODE_DIR && !file.startsWith(CODE_DIR + path.sep)) return fail(res, 403, "forbidden", "Forbidden");
+  fs.stat(file, (err, st) => {
+    if (!err && st.isDirectory()) file = path.join(file, "index.html");
+    fs.readFile(file, (err2, buf) => {
+      if (err2) return fail(res, 404, "not_found", "Not found");
+      res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-cache" });
+      res.end(buf);
+    });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET,POST,OPTIONS" });
+    return res.end();
+  }
+  const url = (req.url || "").split("?")[0];
+  if (!url.startsWith("/api/")) return serveStatic(req, res);
+  for (const r of routes) {
+    if (r.method !== req.method) continue;
+    const m = r.re.exec(url);
+    if (!m) continue;
+    try {
+      const needsBody = req.method === "POST";
+      const body = needsBody ? await readBody(req) : {};
+      const staff = auth(req);
+      if (!staff && !r.pub) return fail(res, 401, "unauthorized", "Log in first");
+      return r.handler(staff, req, res, body, m.groups || {});
+    } catch (e) {
+      if (e && e.code && e.errorCode) return fail(res, e.code, e.errorCode, e.message);
+      console.error(e);
+      return fail(res, 500, "server_error", "Server error");
+    }
+  }
+  fail(res, 404, "not_found", "Unknown API path");
+});
+
+server.listen(PORT, () => console.log(`BRAC Field Map demo server: http://localhost:${PORT}/  (Ctrl+C to stop)`));
+````
+
+## server/selftest.js
+````
+"use strict";
+/* Self-test for the demo server. Start the server first, then run:
+       node selftest.js
+   It logs in, resets the sample data, exercises every API and business rule
+   from 04-system-design.md, and leaves the sample data reset for the demo.
+   Exit code 0 = all checks passed. Demo data only. */
+const base = process.env.BASE || "http://127.0.0.1:8765";
+const HOME = { lat: 24.374, lng: 91.415 };
+let pass = 0, fail = 0;
+const ok = (name, cond, extra) => {
+  if (cond) { pass++; console.log("  ok   " + name); }
+  else { fail++; console.log("  FAIL " + name + (extra === undefined ? "" : " -> " + JSON.stringify(extra))); }
+};
+async function call(method, path, token, body) {
+  const r = await fetch(base + path, {
+    method,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let j = null;
+  try { j = await r.json(); } catch { /* no body */ }
+  return { status: r.status, j };
+}
+const rid = () => crypto.randomUUID();
+
+(async () => {
+  /* ---------- auth ---------- */
+  console.log("auth");
+  let r = await call("POST", "/api/auth/login", null, { staff_code: "00000101", pin: "1234" });
+  ok("login CDO", r.status === 200 && !!r.j.token && r.j.staff.role === "CDO" && r.j.staff.branch.code === "0456", r);
+  const cdo = r.j.token;
+  r = await call("POST", "/api/auth/login", null, { staff_code: "00000101", pin: "9999" });
+  ok("wrong PIN rejected", r.status === 401 && r.j.error.code === "invalid_credentials", r);
+  r = await call("POST", "/api/auth/login", null, { staff_code: "99999999", pin: "1234" });
+  ok("unknown staff code rejected", r.status === 401, r);
+  r = await call("POST", "/api/auth/login");
+  ok("login accepts a body-less call without a token", r.status !== 500, r);
+  r = await call("GET", "/api/me", cdo);
+  ok("/api/me returns the staff member", r.status === 200 && r.j.staff.staff_code === "00000101", r);
+  r = await call("GET", "/api/me", "not-a-token");
+  ok("bad token rejected", r.status === 401, r);
+  r = await call("GET", "/api/visits/today");
+  ok("no token rejected", r.status === 401, r);
+  r = await call("POST", "/api/auth/login", null, { staff_code: "00000201", pin: "1234" });
+  ok("login BM", r.status === 200 && r.j.staff.role === "BM", r);
+  const bm = r.j.token;
+  r = await call("POST", "/api/auth/login", null, { staff_code: "00000102", pin: "1234" });
+  const cdo2 = r.j.token;
+  ok("login CDO 2", r.status === 200 && r.j.staff.id === 3, r);
+
+  /* ---------- sample data ---------- */
+  console.log("sample data");
+  r = await call("POST", "/api/demo/reset", cdo);
+  ok("demo reset", r.status === 200 && r.j.ok === true, r);
+
+  /* ---------- lists and permissions ---------- */
+  console.log("lists");
+  r = await call("GET", "/api/visits/today", cdo);
+  const cdoList = r.j || [];
+  ok("CDO sees 6 visits", r.status === 200 && cdoList.length === 6, cdoList.length);
+  ok("CDO sees own clients and VOs", cdoList.some(i => i.client && i.client.name === "Amena Khatun") && cdoList.some(i => i.vo && i.vo.name === "Shapla VO"), cdoList.map(i => (i.client || i.vo).name));
+  ok("CDO does not see another CDO's client", !cdoList.some(i => i.client && i.client.name === "Momena Khatun"));
+  ok("VO item carries meeting details", (cdoList.find(i => i.vo) || {}).vo?.meeting_members === 12);
+  ok("seeded pin rides along", cdoList.some(i => i.location && i.location.status === "unconfirmed"));
+  r = await call("GET", "/api/visits/today", bm);
+  ok("BM sees the whole branch (7)", r.status === 200 && r.j.length === 7, r.j && r.j.length);
+  r = await call("GET", "/api/visits/today", cdo2);
+  ok("CDO 2 sees only his own client", r.status === 200 && r.j.length === 1 && r.j[0].client.name === "Momena Khatun", r.j);
+
+  /* ---------- stats ---------- */
+  console.log("stats");
+  r = await call("GET", "/api/stats", cdo);
+  ok("CDO stats", r.status === 200 && r.j.visits_left === 6 && r.j.no_pin === 3 && r.j.owners === 6 && r.j.pinned === 3 && r.j.pinned_pct === 50, r.j);
+  r = await call("GET", "/api/stats", bm);
+  ok("BM stats (list without collections, branch coverage)", r.status === 200 && r.j.visits_left === 4 && r.j.no_pin === 2 && r.j.owners === 7 && r.j.pinned === 3 && r.j.pinned_pct === 43, r.j);
+  r = await call("GET", "/api/stats", cdo2);
+  ok("CDO 2 stats", r.status === 200 && r.j.visits_left === 1 && r.j.no_pin === 1 && r.j.pinned_pct === 0, r.j);
+  r = await call("GET", "/api/coverage", cdo);
+  ok("coverage is for managers only", r.status === 403, r);
+  r = await call("GET", "/api/coverage", bm);
+  ok("BM coverage", r.status === 200 && typeof r.j.branches[0].pinned_pct === "number" && Array.isArray(r.j.branches[0].points), r.j);
+
+  /* ---------- step 4: management view (F13) ---------- */
+  console.log("management");
+  r = await call("POST", "/api/auth/login", null, { staff_code: "00000401", pin: "1234" });
+  ok("login AM", r.status === 200 && r.j.staff.role === "AM", r);
+  const am = r.j && r.j.token;
+  r = await call("GET", "/api/coverage", am);
+  const br = (r.j && r.j.branches[0]) || {};
+  ok("AM coverage: gaps, overdue, review count", r.status === 200 && Array.isArray(br.gaps) && Array.isArray(br.overdue) && typeof br.review_count === "number" && typeof br.owners === "number", r.j);
+  ok("gaps = owners with no pin", br.owners === 7 && br.pinned === 3 && br.gaps.length === 4, br);
+  ok("overdue rows carry a count and the pin", br.overdue.length === 1 && br.overdue[0].count === 2 && br.overdue[0].lat !== null, br.overdue);
+  r = await call("GET", "/api/coverage", cdo2);
+  ok("CDO cannot open coverage", r.status === 403, r);
+  r = await call("GET", "/api/coverage", "bad");
+  ok("coverage needs a token", r.status === 401, r);
+
+  /* ---------- rule 1: accuracy ---------- */
+  console.log("rule 1 accuracy");
+  const t1 = rid();
+  r = await call("POST", "/api/locations", cdo, { id: t1, owner_type: "client", owner_id: 1, lat: HOME.lat + 0.01, lng: HOME.lng, accuracy_m: 10, landmark: "School" });
+  ok("good accuracy, no old pin -> unconfirmed", r.status === 200 && r.j.status === "unconfirmed", r);
+  r = await call("POST", "/api/locations", cdo, { id: t1, owner_type: "client", owner_id: 1, lat: HOME.lat + 0.01, lng: HOME.lng, accuracy_m: 10 });
+  ok("same uuid is idempotent", r.status === 200 && r.j.duplicate === true, r);
+  r = await call("POST", "/api/locations", cdo, { id: rid(), owner_type: "client", owner_id: 4, lat: HOME.lat + 0.01, lng: HOME.lng, accuracy_m: 10, request_id: "fixed-request-1" });
+  const dupReq = r.status === 200;
+  r = await call("POST", "/api/locations", cdo, { id: rid(), owner_type: "client", owner_id: 4, lat: HOME.lat + 0.011, lng: HOME.lng, accuracy_m: 10, request_id: "fixed-request-1" });
+  ok("same request_id never saves twice", dupReq && r.j.duplicate === true, r);
+  r = await call("POST", "/api/locations", cdo, { id: rid(), owner_type: "client", owner_id: 3, lat: HOME.lat + 30 / 1e4, lng: HOME.lng - 18 / 1e4, accuracy_m: 100 });
+  ok("weak accuracy near an existing pin -> approximate", r.status === 200 && r.j.status === "approximate", r);
+  r = await call("POST", "/api/locations", cdo, { id: rid(), owner_type: "client", owner_id: 1, lat: 999, lng: 0, accuracy_m: 10 });
+  ok("bad coordinates -> 400", r.status === 400 && r.j.error.code === "invalid_location", r);
+  r = await call("POST", "/api/locations", cdo, { owner_type: "client", owner_id: 5, lat: HOME.lat, lng: HOME.lng, accuracy_m: 10 });
+  ok("CDO cannot pin another CDO's client", r.status === 403 && r.j.error.code === "forbidden", r);
+  r = await call("POST", "/api/locations", bm, { id: rid(), owner_type: "client", owner_id: 5, lat: HOME.lat + 0.005, lng: HOME.lng, accuracy_m: 10 });
+  ok("BM may pin any client in the branch", r.status === 200 && r.j.status === "unconfirmed", r);
+
+  /* ---------- rule 3: moved pin, accept and redo ---------- */
+  console.log("rule 3 review");
+  const t2 = rid();
+  r = await call("POST", "/api/locations", cdo, { id: t2, owner_type: "client", owner_id: 1, lat: HOME.lat + 0.02, lng: HOME.lng, accuracy_m: 10 });
+  ok("pin moved > 50 m -> flagged", r.status === 200 && r.j.status === "flagged", r);
+  r = await call("GET", "/api/visits/today", cdo);
+  const c1 = (r.j.find(i => i.client && i.client.id === 1) || {}).location;
+  ok("new pin is active and keeps the old one", c1 && c1.id === t2 && c1.status === "flagged" && c1.prev_id === t1, c1);
+  r = await call("GET", "/api/reviews", cdo);
+  ok("CDO cannot open the review list", r.status === 403, r);
+  r = await call("GET", "/api/reviews", bm);
+  const rev = r.j || [];
+  const revT2 = rev.find(x => x.location.id === t2);
+  ok("BM sees flagged pins with the old pin", r.status === 200 && !!revT2 && revT2.old && revT2.old.id === t1 && revT2.client.name === "Rahima Begum", rev.map(x => x.location.id));
+  const t5id = rid();
+  r = await call("POST", "/api/locations", cdo, { id: t5id, owner_type: "client", owner_id: 3, lat: HOME.lat + 30 / 1e4 + 0.01, lng: HOME.lng - 18 / 1e4, accuracy_m: 10 });
+  ok("a second move is flagged too", r.status === 200 && r.j.status === "flagged", r);
+  r = await call("GET", "/api/reviews", bm);
+  const rev2 = r.j || [];
+  ok("only flagged pins reach the review list", rev2.length === 2 && rev2.every(x => x.location.status === "flagged"), rev2.map(x => x.location.status));
+  const t5 = rev2.find(x => x.location.id === t5id);
+  ok("the moved pin carries its old pin", !!t5 && !!t5.old && t5.client.name === "Salma Akter", rev2.map(x => x.location.id));
+  r = await call("POST", "/api/locations/" + t5.location.id + "/review", cdo, { accept: true });
+  ok("CDO cannot review", r.status === 403, r);
+  r = await call("POST", "/api/locations/" + t5.location.id + "/review", bm, { accept: true, request_id: "rev-1" });
+  ok("BM accepts the new pin", r.status === 200 && r.j.status === "confirmed", r);
+  r = await call("POST", "/api/locations/" + t5.location.id + "/review", bm, { accept: true, request_id: "rev-1" });
+  ok("review is idempotent by request_id", r.j.duplicate === true, r);
+  r = await call("POST", "/api/locations/" + t2 + "/review", bm, { accept: false });
+  ok("BM redo reverts to the old pin", r.status === 200 && r.j.status === "reverted", r);
+  r = await call("GET", "/api/visits/today", cdo);
+  const c1b = (r.j.find(i => i.client && i.client.id === 1) || {}).location;
+  ok("old pin active again and redo requested", c1b && c1b.id === t1 && c1b.redo_requested === 1, c1b);
+  r = await call("GET", "/api/reviews", bm);
+  ok("reverted pin leaves the review list", !(r.j || []).some(x => x.location.id === t2), r.j && r.j.map(x => x.location.id));
+  r = await call("POST", "/api/locations/" + t1 + "/review", bm, { accept: true });
+  ok("reviewing a pin that is not flagged -> 409", r.status === 409 && r.j.error.code === "not_flagged", r);
+  r = await call("POST", "/api/locations/no-such-pin/review", bm, { accept: true });
+  ok("unknown pin -> 404", r.status === 404, r);
+
+  /* ---------- rule 2: confirmation by a later visit ---------- */
+  console.log("rule 2 confirm");
+  r = await call("POST", "/api/visits/2/done", cdo, { done_at: new Date().toISOString(), lat: c1b.lat, lng: c1b.lng, request_id: "vis-1" });
+  ok("visit done", r.status === 200 && !!r.j.visit.done_at, r);
+  r = await call("GET", "/api/visits/today", cdo);
+  const c1c = (r.j.find(i => i.client && i.client.id === 1) || {}).location;
+  ok("same-day visit does not confirm the pin", c1c.status === "unconfirmed", c1c);
+  const seed2 = { lat: HOME.lat + 3 / 1e4, lng: HOME.lng - 2 / 1e4 };
+  r = await call("POST", "/api/visits/3/done", cdo, { done_at: new Date().toISOString(), lat: seed2.lat, lng: seed2.lng, request_id: "vis-2" });
+  ok("later-day visit within 50 m confirms", r.status === 200, r);
+  r = await call("GET", "/api/visits/today", cdo);
+  const c2 = (r.j.find(i => i.client && i.client.id === 2) || {}).location;
+  ok("pin confirmed by the visit", c2 && c2.status === "confirmed", c2);
+  r = await call("POST", "/api/visits/3/done", cdo, { request_id: "vis-2" });
+  ok("visit save is idempotent by request_id", r.j.duplicate === true, r);
+  r = await call("POST", "/api/visits/7/done", cdo, { request_id: "vis-3" });
+  ok("CDO cannot finish another CDO's visit", r.status === 403, r);
+  r = await call("POST", "/api/visits/999/done", cdo, { request_id: "vis-4" });
+  ok("unknown visit -> 404", r.status === 404, r);
+  r = await call("POST", "/api/visits/4/done", cdo, { request_id: "vis-5" });
+  ok("visit without GPS still saves (N4)", r.status === 200 && !!r.j.visit.done_at, r);
+
+  /* ---------- admissions ---------- */
+  console.log("admissions");
+  const t6 = rid();
+  r = await call("POST", "/api/admissions", cdo, {
+    request_id: "adm-1",
+    client: { name: "Rohima Khatun", vo_id: 1 },
+    location: { id: t6, lat: HOME.lat + 0.004, lng: HOME.lng + 0.004, accuracy_m: 10, landmark: "Bazar" },
+  });
+  ok("admit with a one-tap pin", r.status === 200 && r.j.client.id > 0 && r.j.location && r.j.location.status === "unconfirmed", r);
+  r = await call("POST", "/api/admissions", cdo, { request_id: "adm-1", client: { name: "Rohima Khatun" } });
+  ok("admission idempotent by request_id", r.status === 200 && r.j.duplicate === true, r);
+  r = await call("GET", "/api/visits/today", cdo);
+  const rohima = r.j.find(i => i.client && i.client.name === "Rohima Khatun");
+  ok("the new client appears with the pin attached", !!rohima && rohima.location && rohima.location.id === t6 && rohima.client.vo_id === 1, rohima);
+  r = await call("POST", "/api/admissions", cdo, { request_id: "adm-2", client: { name: "Jorina Khatun" } });
+  ok("admit without a pin never blocks (N4)", r.status === 200 && r.j.location === null && r.j.client.id > 0, r);
+  r = await call("POST", "/api/admissions", cdo, { request_id: "adm-3", client: { name: "X" } });
+  ok("name required", r.status === 400 && r.j.error.code === "invalid_client", r);
+  r = await call("POST", "/api/admissions", cdo2, { request_id: "adm-4", client: { name: "Sneaky Client", vo_id: 1 } });
+  ok("cannot admit into another CDO's VO", r.status === 403, r);
+
+  /* ---------- static files and odds ---------- */
+  console.log("static");
+  r = await call("GET", "/");
+  ok("app is served", r.status === 200, r.status);
+  r = await fetch(base + "/js/store.js");
+  ok("js is served", r.status === 200, r.status);
+  r = await fetch(base + "/%2e%2e/server/fieldmap.db");
+  ok("no path traversal", r.status === 403 || r.status === 404, r.status);
+  r = await call("GET", "/api/nope", cdo);
+  ok("unknown api path -> 404", r.status === 404, r);
+
+  /* ---------- leave the demo clean ---------- */
+  r = await call("POST", "/api/demo/reset", cdo);
+  r = await call("GET", "/api/stats", cdo);
+  ok("reset leaves the sample day ready", r.status === 200 && r.j.visits_left === 6 && r.j.pinned === 3, r.j);
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => {
+  console.error("Could not run: " + e.message);
+  console.error("Is the server running?  node server/index.js");
+  process.exit(2);
+});
+````
+
+## server/package.json
+````
+{
+  "name": "brac-field-map-server",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Demo server for BRAC Field Map: static app + REST API. No dependencies, Node 24+.",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": { "node": ">=24" }
+}
+````
+
+## render.yaml
+````
+# Render blueprint: the BRAC Field Map demo (static app + REST API in one service).
+# node server/index.js serves ../code and /api on the same port (PORT comes from Render).
+services:
+  - type: web
+    name: brac-field-map
+    runtime: node
+    plan: free
+    buildCommand: echo no build step needed
+    startCommand: node server/index.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # keeps the demo login secret per-environment; the app itself never sees it
+      - key: FIELDMAP_SECRET
+        generateValue: true
+````
+
+## .gitignore
+````
+# Demo database — always reseeded from server/index.js when missing
+server/*.db
+server/*.db-shm
+server/*.db-wal
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
 ````

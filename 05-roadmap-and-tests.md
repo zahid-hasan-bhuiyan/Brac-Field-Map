@@ -3,7 +3,7 @@
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet.
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Proposal + cost sheet written (`09-proposal.md`), demo script below, live demo deployed. Remaining polish:** original icons/illustration, BAO/CO app pill row from the screenshot, real Maps key - needs owner assets (06 open question 6).
 
 # Acceptance tests
 - CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
@@ -29,8 +29,22 @@
 - Browser: list order = Shapla (9:00 AM) → Koruna (10:30 AM) → Amena (overdue) → nearest-neighbour for the rest; route card "3 stops · 0.7 km · about 14 min · 3 without a pin" with a correct multi-stop Google Maps URL; BM third stat is a button → Coverage screen (43%, 3/7, 1 overdue, 0 waiting review, Amena overdue row, 4 gap rows incl. the other CDO's client and a VO), Back returns to the list; "DCS Web (AM/RM)" pill hides the phones, prefilled `00000401` / `1234`, dashboard with 4 stat cards, branch table, 4 map markers (pink pinned, red overdue on top), overdue + gap lists; layer chips toggle markers/lists both ways; CDO visit + "Pin is wrong" regression still works and the BM review card appears; console clean; demo reset leaves the sample day ready.
 - Not tested: real Maps key (route opens Google Maps but was not clicked through), a real phone, 360 px, multi-branch sample data (only one branch is seeded).
 
-# Demo script
-Open the dashboard -> Field Map -> pick a client with no pin -> Collection saved -> save location with a landmark -> show BM phone updating -> Navigate -> show coverage.
+# Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
+Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
+1. **Dashboard** (30 s): "All Apps" shows the CDO and BM phones exactly like the DCS dashboard; point out the new "Field Map" tile with the "new" badge. Both phones are already logged in (demo account prefilled: CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
+2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, Open in Google Maps), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere.
+3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
+4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
+5. **BM sees it live** (40 s): look at the BM phone (10 s poll) -> Rahima appears with the new pin; BM's stat card "Branch pinned" went up; BM does not see Collection rows (CDO's job) but sees the same branch coverage.
+6. **Moved pin -> exceptions** (90 s): back to Salma on the CDO phone -> "Pin is wrong" -> Save location -> toast "sent to BM for review"; on the BM phone the review card appears with Accept / Redo. Tap **Redo** -> old pin is kept active, the CDO card shows "BM: redo pin". (Optional: capture again and tap **Accept** -> confirmed.)
+7. **Visit confirms the pin** (45 s): open Amena (pin captured yesterday, 39 m away) -> "Visit done" -> toast -> tag turns **confirmed** (rule 2: only a visit on another day confirms). On a pin captured today the visit does not confirm it.
+8. **Route** (30 s): back on the Field Map list -> "Today's route" -> "Open in Google Maps" opens the multi-stop two-wheeler route in Google Maps.
+9. **Coverage for the BM** (40 s): tap "Branch pinned" on the BM phone -> Coverage screen: 43%, 3/7 have a pin, 1 overdue, pins waiting for review, weak (overdue) areas and gaps (no pin yet) lists.
+10. **DCS Web (AM/RM)** (60 s): click the "DCS Web (AM/RM)" pill -> log in (00000401 / 1234) -> four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, branch table, overdue and gap lists. Toggle the layers. Log out.
+11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates.
+12. **Reset** (15 s): "Reset sample data" -> six-row sample day restored.
+
+If asked about the map: the demo uses a sketch map because no Maps key is committed; pasting a key in code/js/config.js switches to the real Google map with the same screens.
 
 # Pilot (Proposed)
 Measure search time for 1-2 weeks, then pilot in 2 branches for 4 weeks and compare.

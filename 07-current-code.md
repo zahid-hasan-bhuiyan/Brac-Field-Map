@@ -55,6 +55,18 @@ Tested in the browser: list order and route card (3 stops · 0.7 km · ~14 min, 
 
 Not tested: clicking through to real Google Maps, a real phone, 360 px, more than one seeded branch.
 
+## Step 5 status (2026-12-28: proposal + cost sheet + demo script + live deploy done; polish partly open)
+Done:
+- **`09-proposal.md`** — client-facing proposal: problem, what is live, rules, architecture, privacy, rollout, success measures, cost sheet (demo / 2-branch pilot / 300 staff / 1,000 staff), timeline, risks, asks. All prices marked as estimates to re-check.
+- **Demo script** in 05: a 12-step, ~7-minute walkthrough with expected results, usable on the live link.
+- **Live deploy** on Render: https://brac-field-map.onrender.com (auto-deploy from `main`; selftest 69/69 before Step 5).
+- **Seed data**: already demo-ready (6 visits, 3 pinned, 1 overdue, 4 gaps, 2 VOs, 4 accounts incl. AM), reset from the app.
+
+Still open for polish (needs owner assets / decisions):
+- Pixel-perfect match to the screenshot: original icons, the three-seated-people illustration, the BAO/CO app pills and the extra top-bar pills ("DABI All Apps", "Fingerprint device: Connected", "Reset biometric") — the mock currently has only the working pills.
+- Real Google Maps key (sketch map until then), real phone camera/GPS test, 360 px device test, storage-full rollback test.
+- Proposal cost numbers need a pricing re-check before sharing outside (Google Maps per-SKU pricing, Render plans, Postgres).
+
 ## Fixed in Step 1
 1. A pin is confirmed only by a visit on a later day, never by the same visit (rule 2 in 04).
 2. "Redo" restores the old pin and keeps it active; every replaced pin is kept in `r.history` (audit, rule 3).

@@ -4,7 +4,7 @@
 > You are a senior full-stack developer and system analyst. Read every document in this package (or FULL-CONTEXT.md) and look at assets/dashboard-reference.png. Continue the BRAC Field Map project from the code in code/. First reply with your understanding and a plan for the next step, then build one step at a time (05-roadmap). Do not break working flows. Ask only about items in 06 "Open questions" that block you; otherwise state your assumption and continue.
 
 ## Reading order
-01 context, 02 requirements, 03 UI spec, 04 system design, 05 roadmap and tests, 06 decisions/risks/questions, 07 current code, 08 references.
+01 context, 02 requirements, 03 UI spec, 04 system design, 05 roadmap and tests, 06 decisions/risks/questions, 07 current code, 08 references. `09-proposal.md` is the client-facing proposal and cost sheet (the deliverable).
 FULL-CONTEXT.md is all of these plus the source code in one file. Attach the screenshot separately if the AI takes images.
 
 ## Working rules
