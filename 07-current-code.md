@@ -12,6 +12,11 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 - Optional: paste a key in `code/js/config.js` (`CONFIG.MAPS_KEY`) for real Google Maps; without it the sketch map is used. `CONFIG.DEMO_GPS: true` fakes the GPS for the demo and must be `false` in production.
 - The app no longer runs as a pure static folder: without the server it shows "Cannot reach the server" with the run hint. (A static host can still be used for the files, but the API must be pointed at with `CONFIG.API`.)
 
+## Deploy (git + Render)
+- Repo: `https://github.com/zahid-hasan-bhuiyan/brac-field-map` (main branch, `.gitignore` keeps `server/*.db` out; secrets never committed).
+- Render: `render.yaml` at the repo root is a blueprint — Render → New → Blueprint → pick the repo → it creates the service `brac-field-map` (Node, free plan, `node server/index.js`, health check `/`, `NODE_VERSION=24`, `FIELDMAP_SECRET` generated). Manual path works too: New Web Service → same start command and env.
+- Notes for Render: the free plan's disk is wiped on every deploy, so the demo database reseeds itself each deploy (fine for the demo; "Reset sample data" reseeds any time). The service sleeps when idle — the first load after idle takes ~30 s. `CONFIG.MAPS_KEY` stays empty in git (sketch map); paste a key only in the local copy for a real map.
+
 ## Step 1 status (browser-tested 2026-12-28)
 Tested: page render; home -> Field Map -> client -> capture sheet; landmark save; toasts on every action; same-day visit does not confirm a pin (rule 2); a visit on a later day confirms it; a moved pin becomes flagged with the old pin kept; BM Accept and BM Redo; redo message on the CDO side; weak GPS gives "approximate" and the next visit asks again; HTML escaping (hostile strings render as text); BM stats and review cards update live; `CONFIG.DEMO_GPS: false` saves no fake position and shows "Waiting for GPS".
 

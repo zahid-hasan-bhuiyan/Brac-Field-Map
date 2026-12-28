@@ -2,7 +2,7 @@
 # node server/index.js serves ../code and /api on the same port (PORT comes from Render).
 services:
   - type: web
-    name: brac-field-map-demo
+    name: brac-field-map
     runtime: node
     plan: free
     buildCommand: ""
