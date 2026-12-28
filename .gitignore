@@ -1,0 +1,8 @@
+# Demo database — always reseeded from server/index.js when missing
+server/*.db
+server/*.db-shm
+server/*.db-wal
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

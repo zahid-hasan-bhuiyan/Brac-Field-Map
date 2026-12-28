@@ -1,0 +1,16 @@
+# Render blueprint: the BRAC Field Map demo (static app + REST API in one service).
+# node server/index.js serves ../code and /api on the same port (PORT comes from Render).
+services:
+  - type: web
+    name: brac-field-map-demo
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server/index.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # keeps the demo login secret per-environment; the app itself never sees it
+      - key: FIELDMAP_SECRET
+        generateValue: true

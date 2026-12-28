@@ -1,0 +1,10 @@
+{
+  "name": "brac-field-map-server",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Demo server for BRAC Field Map: static app + REST API. No dependencies, Node 24+.",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": { "node": ">=24" }
+}
