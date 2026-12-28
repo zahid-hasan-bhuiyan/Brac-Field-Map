@@ -5,7 +5,7 @@ services:
     name: brac-field-map
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: echo no build step needed
     startCommand: node server/index.js
     healthCheckPath: /
     envVars:
