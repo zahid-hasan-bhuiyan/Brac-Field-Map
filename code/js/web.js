@@ -22,13 +22,14 @@ function WebApp(root) {
     render();
   }
 
-  // pink = pinned point, red = overdue client (drawn on top when the layer is on)
+  // pink = pinned client, purple = pinned VO, red = overdue client (drawn on top when the layer is on)
   const mapRows = () => {
     const rows = [];
     ((cov && cov.branches) || []).forEach(b => {
-      if (layers.points) b.points.forEach(p => rows.push({ name: p.name, pin: { lat: p.lat, lng: p.lng }, tone: "#e91e78" }));
+      if (layers.points) b.points.forEach(p => rows.push({ name: p.name, pin: { lat: p.lat, lng: p.lng },
+        type: p.owner_type === "vo" ? "VO meeting" : "Client", tone: p.owner_type === "vo" ? "#7b1fa2" : "#e91e78" }));
       if (layers.overdue) b.overdue.filter(o => o.lat !== null && o.lng !== null)
-        .forEach(o => rows.push({ name: o.name, pin: { lat: o.lat, lng: o.lng }, tone: "#d5122b" }));
+        .forEach(o => rows.push({ name: o.name, pin: { lat: o.lat, lng: o.lng }, type: "Overdue", tone: "#d5122b" }));
     });
     return rows;
   };

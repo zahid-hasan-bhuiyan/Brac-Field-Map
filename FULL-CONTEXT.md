@@ -87,14 +87,14 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 
 ## Screens
 1. Home: as above plus a fifth tile "Field Map" with a "new" badge.
-2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO", client stops keep the list number.
+2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
 3. Client: map, name, status, landmark; Navigate, Save location here / Pin is wrong, Collection saved / Visit done.
 4. Capture bottom sheet: GPS accuracy, landmark chips (Mosque, School, Pond, Bazar), Save location, Skip.
 5. Admission step and VO profile: built (Step 2).
 6. Login (Step 3): staff code + PIN, demo values prefilled, inline "Wrong staff code or PIN" error; loading spinner while the list downloads; "Cannot reach the server" screen with `node server/index.js` hint and Try again; offline banner on the list ("Offline — saved on this phone, will sync automatically") that disappears with a "Synced" toast; Log out button on the list.
 7. Route card (Step 4, on the Field Map list): "Today's route — N stops · X km · about Y min" with one "Open in Google Maps" multi-stop link.
 8. Coverage screen (Step 4, BM only): branch %, have-a-pin, overdue counts, "pins waiting for review", weak (overdue) areas and gaps (no pin yet) lists.
-9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
+9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with purple VO, pink client and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
 
 ## Known UI gaps
 Done in this build: full pill row (Dabi All Apps / CDO / BM / BAO / CO, DCS Web, ERP, Fingerprint, Reset biometric, Reset sample data), BAO and CO phone shells from the screenshot, the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
@@ -151,7 +151,7 @@ Errors: {error: {code, message}} with 400, 401, 403, 409. Client-made request id
 CDO: own VOs and clients. BM: whole branch and reviews. AM/RM: aggregated coverage; client-level only if policy allows. BAO: undecided.
 
 ## Offline
-Implemented in Step 3: today's list is cached in localStorage per phone (`fieldmap-v2:rows:<role>`). Every write goes into a FIFO queue (`fieldmap-v2:queue:<role>`) with a client-made request_id and replays in order; the queue only drains when it is empty at the start of a flush, so nothing is sent twice. The list shows an offline banner while the queue has work or the server is unreachable, and a "Synced" toast when it drains. Server wins on conflicts except newer captures. Map tiles cannot be relied on offline; the list still works.
+Implemented in Step 3: today's list is cached in localStorage per phone (`fieldmap-v2:rows:<role>`). Every write goes into a FIFO queue (`fieldmap-v2:queue:<role>`) with a client-made request_id and replays in order; the queue only drains when it is empty at the start of a flush, so nothing is sent twice. The list shows an offline banner while the queue has work or the server is unreachable, and a "Synced" toast when it drains. Server wins on conflicts except newer captures. Offline map: a service worker (`code/sw.js`) keeps the app shell and every map asset the phone has already seen (the Maps script, its modules, the tiles of the area last viewed), capped at 400 entries, so with no network the app still opens and the map still shows the last area, with an "Offline — showing the last map area" badge on it.
 
 ## Route (Step 4)
 Rule 5 drives the list order in `store.js visits()`: VO meetings by meeting time, then overdue (closest first), then everything else as one nearest-neighbour chain from the current position; finished visits sink to the bottom. The "Today's route" card adds up the straight-line legs of the pinned stops and estimates time at 21 km/h plus 4 minutes per stop (demo assumption); "Open in Google Maps" sends up to 10 stops as one two-wheeler route. Route optimisation (Compute Routes) stays a later option (04 Maps).
@@ -185,11 +185,12 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 # Step 3 test run (2026-12-28)
 - `node server/selftest.js` → 63/63 (auth, roles, lists, stats, rules 1-3, idempotency, admissions, photo_url, static serving, path traversal).
 - Browser: wrong PIN error; both phones log in; visit/pin/flag sync to BM; BM Accept and Redo; CDO sees the redo hint; admission + photo round-trip; offline queue (server killed → 3 ops queued, banner on both phones → server back → queue 0, "Synced", server rows correct, BM sees them).
+- Offline map: service worker registered and controlling the page (`fieldmap-shell-v1` 10 entries, `fieldmap-assets-v1` 16 entries incl. `maps.googleapis.com` / `maps.gstatic.com` / fonts and map tiles); pins — VO `#7b1fa2` + "VO", clients `#e91e78`; forced offline → map badge "Offline — showing the last map area", online again → badge hidden; selftest `GET /sw.js` ok (70 checks).
 - Not tested: a real Maps key, a real phone, real GPS/camera, 360 px, storage-full rollback, two different machines.
 
 # Step 4 test run (2026-12-28)
 - `node server/selftest.js` → 69/69 (adds: AM login, AM coverage with gaps/overdue/review count, gaps = owners without a pin, overdue rows carry count + coordinates, CDO 403, coverage needs a token).
-- Browser: list order = Shapla (9:00 AM) → Koruna (10:30 AM) → Amena (overdue) → nearest-neighbour for the rest; route card "3 stops · 0.7 km · about 14 min · 3 without a pin" with a correct multi-stop Google Maps URL; BM third stat is a button → Coverage screen (43%, 3/7, 1 overdue, 0 waiting review, Amena overdue row, 4 gap rows incl. the other CDO's client and a VO), Back returns to the list; "DCS Web (AM/RM)" pill hides the phones, prefilled `00000401` / `1234`, dashboard with 4 stat cards, branch table, 4 map markers (pink pinned, red overdue on top), overdue + gap lists; layer chips toggle markers/lists both ways; CDO visit + "Pin is wrong" regression still works and the BM review card appears; console clean; demo reset leaves the sample day ready.
+- Browser: list order = Shapla (9:00 AM) → Koruna (10:30 AM) → Amena (overdue) → nearest-neighbour for the rest; route card "3 stops · 0.7 km · about 14 min · 3 without a pin" with a correct multi-stop Google Maps URL; BM third stat is a button → Coverage screen (43%, 3/7, 1 overdue, 0 waiting review, Amena overdue row, 4 gap rows incl. the other CDO's client and a VO), Back returns to the list; "DCS Web (AM/RM)" pill hides the phones, prefilled `00000401` / `1234`, dashboard with 4 stat cards, branch table, 4 map markers (purple VO, pink client, red overdue on top), overdue + gap lists; layer chips toggle markers/lists both ways; CDO visit + "Pin is wrong" regression still works and the BM review card appears; console clean; demo reset leaves the sample day ready.
 - Not tested: real Maps key (route opens Google Maps but was not clicked through), a real phone, 360 px, multi-branch sample data (only one branch is seeded).
 
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
@@ -204,7 +205,7 @@ Setup: open the live link in a browser window wide enough for both phones side b
 8. **Route** (30 s): back on the Field Map list -> "Today's route" -> "Open in Google Maps" opens the multi-stop two-wheeler route in Google Maps.
 9. **Coverage for the BM** (40 s): tap "Branch pinned" on the BM phone -> Coverage screen: 43%, 3/7 have a pin, 1 overdue, pins waiting for review, weak (overdue) areas and gaps (no pin yet) lists.
 10. **DCS Web (AM/RM)** (60 s): click the "DCS Web (AM/RM)" pill -> log in (00000401 / 1234) -> four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, branch table, overdue and gap lists. Toggle the layers. Log out.
-11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates.
+11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates. The map keeps the area you were looking at and shows the "Offline - showing the last map area" badge while the network is down (service worker).
 12. **Reset** (15 s): "Reset sample data" -> six-row sample day restored.
 
 If asked about the map: the live demo shows real Google Maps — the key lives only in the Render environment variable (`MAPS_KEY`), never in the code. A local run without that variable falls back to the sketch map with the same screens.
@@ -308,6 +309,8 @@ Done:
 - **Seed data**: already demo-ready (6 visits, 3 pinned, 1 overdue, 4 gaps, 2 VOs, 4 accounts incl. AM), reset from the app.
 - **Screenshot polish** (`index.html`, `app.css`, `phone.js`, `main.js`): full top pill row — left "Dabi All Apps / CDO / BM / BAO / CO", right "DCS Web (AM/RM) / ERP (web) / Fingerprint device: Connected / Reset biometric / Reset sample data" (ERP and biometric give a "not part of this demo" note; the top-bar reset runs `/api/demo/reset` through a logged-in phone session); BAO and CO phone shells (`StaticApp`, decorative — DCS tile + version footer on BAO, no Field Map, scope = open question 2); the three-seated-people illustration and the hand-heart header icon as SVG approximations; tile labels fixed to one line; darker page background and the "© 2026 BRAC Microfinance" footer. Browser-tested: pill switching (ALL = CDO+BM+BAO, CO/BAO alone), tile/ERP/biometric toasts, top-bar reset ("Sample data reset"), CDO login → Field Map list (stats, rule-5 order, route card) with a clean console; layout verified by DOM rects and the accessibility tree.
 
+- **VO pin colours + offline map** (`map.js`, `sw.js`, `main.js`, `web.js`, `app.css`): VO stops are purple `#7b1fa2` with the "VO" glyph, clients pink `#e91e78`, overdue red `#d5122b` (phone list and the DCS Web coverage map). New service worker `code/sw.js` registers from `main.js`: it precaches the app shell (network first, so a deploy is picked up) and keeps every map asset already seen — the Maps script and its modules, the fonts, the tiles of the area last viewed — stale-while-revalidate, capped at 400 entries; with no network the app still opens and the map shows the last area with an "Offline — showing the last map area" badge (hidden again when online). Data offline is unchanged (store.js queue). Selftest gained a `GET /sw.js` check → **70/70**. Browser-tested: SW registered and controlling the page (shell 10 / assets 16 entries incl. `maps.googleapis.com`, `maps.gstatic.com`, fonts, tiles), pin colours `#7b1fa2` / `#e91e78`, forced offline → badge visible, online → hidden, console clean.
+
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
 - Real phone camera/GPS test, 360 px device test, storage-full rollback test. (Real Google Maps: done — the live site renders Google Maps through the `MAPS_KEY` env var; only a local run without the variable shows the sketch map.)
@@ -329,7 +332,7 @@ Still open for polish (needs owner assets / decisions):
 
 ## Still open
 - No automated UI tests; `server/selftest.js` covers the API only, the UI checks are manual browser runs.
-- Google Fonts and map tiles need network; without a Maps key the sketch map is used.
+- Google Fonts and map tiles need network the *first* time; after that the service worker serves the seen assets offline (the sketch map is used only when no Maps key is set).
 - Sample seed puts Amena about 39 m from the demo position so the confirm rule is visible in a demo; other pins stay 150-400 m away so the "pin moved" flow can be shown.
 - BM's visit list intentionally hides "Collection" rows (CDO's job); BM still sees branch stats and every flagged pin. Confirm with the owner.
 - Hosting for the demo: any machine with Node 24 (the demo laptop is fine). For a wider pilot the server needs HTTPS + a real host; Netlify Drop only hosts the static files and is no longer a full-app path.
@@ -529,7 +532,8 @@ body{background:#141216;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 .tile i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;background:#f0ecec;border:1px solid #cfc8c9;border-radius:6px}
 .tile .ic{width:30px;height:30px}
 .badge{position:absolute;top:-6px;right:0;background:#d5122b;color:#fff;border-radius:9px;font-size:9px;padding:1px 5px}
-.map{height:260px;background:#e8efe6}
+.map{height:260px;background:#e8efe6;position:relative;overflow:hidden}
+.mapoff{position:absolute;left:6px;bottom:6px;z-index:5;background:#000b;color:#fff;font-size:10px;padding:3px 8px;border-radius:9px;pointer-events:none}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
 .stat,.card{background:#fff;border:1px solid #e6dfe1;border-radius:12px;padding:10px}
 .stat b{display:block;font-size:20px;color:#e91e78}.stat{text-align:center;font-size:11px}
@@ -979,7 +983,14 @@ const Store = (() => {
 ## code/js/map.js
 ````
 // Google Maps wrapper; draws a simple sketch when no key is set.
+// Pin colours: VO stops purple, clients pink, overdue red (03).
+// An "Offline" badge appears when the network is down: with the service
+// worker (sw.js) the tiles already seen are served from the cache.
 const MapView = (() => {
+  const VO_TONE = "#7b1fa2";
+  const isVO = r => r.type === "VO meeting" || r.owner_type === "vo";
+  const toneOf = r => (isVO(r) ? VO_TONE : r.tone || "#e91e78");
+  const glyphOf = (r, i) => (isVO(r) ? "VO" : String(i + 1));
   const ready = new Promise(ok => {
     if (!CONFIG.MAPS_KEY) return;
     window.__gm = ok;
@@ -989,22 +1000,32 @@ const MapView = (() => {
   });
   return function () {
     const el = document.createElement("div"); el.className = "map";
+    const pane = document.createElement("div"); pane.style.cssText = "position:absolute;inset:0";
+    const badge = document.createElement("div"); badge.className = "mapoff";
+    el.append(pane, badge);
+    const syncBadge = () => {
+      badge.textContent = navigator.onLine ? "" : "Offline — showing the last map area";
+      badge.style.display = navigator.onLine ? "none" : "block";
+    };
+    addEventListener("online", syncBadge); addEventListener("offline", syncBadge); syncBadge();
     let map, marks = [], rows = [];
     const draw = () => {
       const c = Store.me || Store.HOME, G = google.maps.marker;
-      if (!map) map = new google.maps.Map(el, { center: c, zoom: 15, mapId: "DEMO_MAP_ID", disableDefaultUI: true, zoomControl: true, mapTypeControl: true });
+      if (!map) map = new google.maps.Map(pane, { center: c, zoom: 15, mapId: "DEMO_MAP_ID", disableDefaultUI: true, zoomControl: true, mapTypeControl: true });
       marks.forEach(m => m.map = null);
       // VO stops read "VO" on the pin, client stops keep the list number.
       marks = rows.map((r, i) => r.pin && new G.AdvancedMarkerElement({ map, position: r.pin, title: r.name,
-        content: new G.PinElement({ glyphText: r.type === "VO meeting" ? "VO" : String(i + 1), background: r.tone || "#e91e78", borderColor: "#fff", glyphColor: "#fff" }) })).filter(Boolean);
+        content: new G.PinElement({ glyphText: glyphOf(r, i), background: toneOf(r), borderColor: "#fff", glyphColor: "#fff" }) })).filter(Boolean);
       if (Store.me) { const d = document.createElement("div"); d.style.cssText = "width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff"; marks.push(new G.AdvancedMarkerElement({ map, position: Store.me, content: d })); }
     };
     return { el, update(list) {
       rows = list;
       if (window.google?.maps?.marker) return draw();
       const c = Store.me || Store.HOME;
-      el.innerHTML = `<svg viewBox="0 0 300 200" width="100%" height="100%"><path d="M0 150 Q90 90 150 110T300 40M60 0L110 200" fill="none" stroke="#fff" stroke-width="10"/><circle cx="150" cy="100" r="7" fill="#1a73e8"/>${list.map((r, i) => r.pin ? `<g transform="translate(${150 + (r.pin.lng - c.lng) * 30000},${100 - (r.pin.lat - c.lat) * 30000})"><circle r="12" fill="${r.tone || "#e91e78"}"/><text y="4" text-anchor="middle" fill="#fff" font-size="${r.type === "VO meeting" ? 10 : 12}">${r.type === "VO meeting" ? "VO" : i + 1}</text></g>` : "").join("")}<text x="6" y="194" font-size="10">Sketch view: add Maps key</text></svg>`;
-      if (CONFIG.MAPS_KEY) ready.then(() => { el.innerHTML = ""; map = null; draw(); });
+      const note = !CONFIG.MAPS_KEY ? "Sketch view: add Maps key"
+        : navigator.onLine ? "Loading Google Map…" : "Offline — the map loads when online";
+      pane.innerHTML = `<svg viewBox="0 0 300 200" width="100%" height="100%"><path d="M0 150 Q90 90 150 110T300 40M60 0L110 200" fill="none" stroke="#fff" stroke-width="10"/><circle cx="150" cy="100" r="7" fill="#1a73e8"/>${list.map((r, i) => r.pin ? `<g transform="translate(${150 + (r.pin.lng - c.lng) * 30000},${100 - (r.pin.lat - c.lat) * 30000})"><circle r="12" fill="${toneOf(r)}"/><text y="4" text-anchor="middle" fill="#fff" font-size="${isVO(r) ? 10 : 12}">${glyphOf(r, i)}</text></g>` : "").join("")}<text x="6" y="194" font-size="10">${note}</text></svg>`;
+      if (CONFIG.MAPS_KEY) ready.then(() => { pane.innerHTML = ""; map = null; draw(); });
     } };
   };
 })();
@@ -1326,13 +1347,14 @@ function WebApp(root) {
     render();
   }
 
-  // pink = pinned point, red = overdue client (drawn on top when the layer is on)
+  // pink = pinned client, purple = pinned VO, red = overdue client (drawn on top when the layer is on)
   const mapRows = () => {
     const rows = [];
     ((cov && cov.branches) || []).forEach(b => {
-      if (layers.points) b.points.forEach(p => rows.push({ name: p.name, pin: { lat: p.lat, lng: p.lng }, tone: "#e91e78" }));
+      if (layers.points) b.points.forEach(p => rows.push({ name: p.name, pin: { lat: p.lat, lng: p.lng },
+        type: p.owner_type === "vo" ? "VO meeting" : "Client", tone: p.owner_type === "vo" ? "#7b1fa2" : "#e91e78" }));
       if (layers.overdue) b.overdue.filter(o => o.lat !== null && o.lng !== null)
-        .forEach(o => rows.push({ name: o.name, pin: { lat: o.lat, lng: o.lng }, tone: "#d5122b" }));
+        .forEach(o => rows.push({ name: o.name, pin: { lat: o.lat, lng: o.lng }, type: "Overdue", tone: "#d5122b" }));
     });
     return rows;
   };
@@ -1448,6 +1470,9 @@ document.querySelector(".top").addEventListener("click", e => {
 const demoGps = () => { if (CONFIG.DEMO_GPS && !Store.me) Store.locate({ ...Store.HOME, acc: 12, demo: true }); };
 navigator.geolocation?.watchPosition(p => Store.locate({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) }), demoGps, { enableHighAccuracy: true });
 setTimeout(demoGps, 2500);
+// Offline: the service worker keeps the app shell and the map assets already
+// seen, so the app (and the last map area) opens without a network.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 ````
 
 ## server/index.js
@@ -2110,6 +2135,8 @@ const rid = () => crypto.randomUUID();
   ok("app is served", r.status === 200, r.status);
   r = await fetch(base + "/js/store.js");
   ok("js is served", r.status === 200, r.status);
+  r = await fetch(base + "/sw.js");
+  ok("service worker is served", r.status === 200 && (await r.text()).includes("fieldmap-shell"), r.status);
   r = await fetch(base + "/%2e%2e/server/fieldmap.db");
   ok("no path traversal", r.status === 403 || r.status === 404, r.status);
   r = await call("GET", "/api/nope", cdo);

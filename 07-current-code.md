@@ -63,6 +63,8 @@ Done:
 - **Seed data**: already demo-ready (6 visits, 3 pinned, 1 overdue, 4 gaps, 2 VOs, 4 accounts incl. AM), reset from the app.
 - **Screenshot polish** (`index.html`, `app.css`, `phone.js`, `main.js`): full top pill row — left "Dabi All Apps / CDO / BM / BAO / CO", right "DCS Web (AM/RM) / ERP (web) / Fingerprint device: Connected / Reset biometric / Reset sample data" (ERP and biometric give a "not part of this demo" note; the top-bar reset runs `/api/demo/reset` through a logged-in phone session); BAO and CO phone shells (`StaticApp`, decorative — DCS tile + version footer on BAO, no Field Map, scope = open question 2); the three-seated-people illustration and the hand-heart header icon as SVG approximations; tile labels fixed to one line; darker page background and the "© 2026 BRAC Microfinance" footer. Browser-tested: pill switching (ALL = CDO+BM+BAO, CO/BAO alone), tile/ERP/biometric toasts, top-bar reset ("Sample data reset"), CDO login → Field Map list (stats, rule-5 order, route card) with a clean console; layout verified by DOM rects and the accessibility tree.
 
+- **VO pin colours + offline map** (`map.js`, `sw.js`, `main.js`, `web.js`, `app.css`): VO stops are purple `#7b1fa2` with the "VO" glyph, clients pink `#e91e78`, overdue red `#d5122b` (phone list and the DCS Web coverage map). New service worker `code/sw.js` registers from `main.js`: it precaches the app shell (network first, so a deploy is picked up) and keeps every map asset already seen — the Maps script and its modules, the fonts, the tiles of the area last viewed — stale-while-revalidate, capped at 400 entries; with no network the app still opens and the map shows the last area with an "Offline — showing the last map area" badge (hidden again when online). Data offline is unchanged (store.js queue). Selftest gained a `GET /sw.js` check → **70/70**. Browser-tested: SW registered and controlling the page (shell 10 / assets 16 entries incl. `maps.googleapis.com`, `maps.gstatic.com`, fonts, tiles), pin colours `#7b1fa2` / `#e91e78`, forced offline → badge visible, online → hidden, console clean.
+
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
 - Real phone camera/GPS test, 360 px device test, storage-full rollback test. (Real Google Maps: done — the live site renders Google Maps through the `MAPS_KEY` env var; only a local run without the variable shows the sketch map.)
@@ -84,7 +86,7 @@ Still open for polish (needs owner assets / decisions):
 
 ## Still open
 - No automated UI tests; `server/selftest.js` covers the API only, the UI checks are manual browser runs.
-- Google Fonts and map tiles need network; without a Maps key the sketch map is used.
+- Google Fonts and map tiles need network the *first* time; after that the service worker serves the seen assets offline (the sketch map is used only when no Maps key is set).
 - Sample seed puts Amena about 39 m from the demo position so the confirm rule is visible in a demo; other pins stay 150-400 m away so the "pin moved" flow can be shown.
 - BM's visit list intentionally hides "Collection" rows (CDO's job); BM still sees branch stats and every flagged pin. Confirm with the owner.
 - Hosting for the demo: any machine with Node 24 (the demo laptop is fine). For a wider pilot the server needs HTTPS + a real host; Netlify Drop only hosts the static files and is no longer a full-app path.

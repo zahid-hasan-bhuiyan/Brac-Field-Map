@@ -35,3 +35,6 @@ document.querySelector(".top").addEventListener("click", e => {
 const demoGps = () => { if (CONFIG.DEMO_GPS && !Store.me) Store.locate({ ...Store.HOME, acc: 12, demo: true }); };
 navigator.geolocation?.watchPosition(p => Store.locate({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) }), demoGps, { enableHighAccuracy: true });
 setTimeout(demoGps, 2500);
+// Offline: the service worker keeps the app shell and the map assets already
+// seen, so the app (and the last map area) opens without a network.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

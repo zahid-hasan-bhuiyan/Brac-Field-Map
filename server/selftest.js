@@ -204,6 +204,8 @@ const rid = () => crypto.randomUUID();
   ok("app is served", r.status === 200, r.status);
   r = await fetch(base + "/js/store.js");
   ok("js is served", r.status === 200, r.status);
+  r = await fetch(base + "/sw.js");
+  ok("service worker is served", r.status === 200 && (await r.text()).includes("fieldmap-shell"), r.status);
   r = await fetch(base + "/%2e%2e/server/fieldmap.db");
   ok("no path traversal", r.status === 403 || r.status === 404, r.status);
   r = await call("GET", "/api/nope", cdo);

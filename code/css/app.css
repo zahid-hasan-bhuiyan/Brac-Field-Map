@@ -26,7 +26,8 @@ body{background:#141216;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 .tile i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;background:#f0ecec;border:1px solid #cfc8c9;border-radius:6px}
 .tile .ic{width:30px;height:30px}
 .badge{position:absolute;top:-6px;right:0;background:#d5122b;color:#fff;border-radius:9px;font-size:9px;padding:1px 5px}
-.map{height:260px;background:#e8efe6}
+.map{height:260px;background:#e8efe6;position:relative;overflow:hidden}
+.mapoff{position:absolute;left:6px;bottom:6px;z-index:5;background:#000b;color:#fff;font-size:10px;padding:3px 8px;border-radius:9px;pointer-events:none}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
 .stat,.card{background:#fff;border:1px solid #e6dfe1;border-radius:12px;padding:10px}
 .stat b{display:block;font-size:20px;color:#e91e78}.stat{text-align:center;font-size:11px}
