@@ -50,7 +50,7 @@ const shrink = f => new Promise(res => {
 function PhoneApp(root, role) {
   const S = Store.make(role);                      // this phone's own session
   const map = MapView();
-  let screen = "home", id = null, sheet = false, mark = "", navTarget = null;
+  let screen = "home", id = null, sheet = false, mark = "", navTarget = null, navRoad = null;
   let admitName = "", admitVo = "", err = "", photo = "";
   let cov = null;                                 // F13 coverage, loaded on demand
   let loginCode = role === "CDO" ? "00000101" : "00000201", loginPin = "1234";
@@ -96,14 +96,54 @@ function PhoneApp(root, role) {
     return dests.length ? [from, ...dests] : null;
   };
 
+  // Road geometry: OSRM (OpenStreetMap) returns the route along real roads —
+  // free, no key, no billing. Offline or unreachable -> the straight line.
+  const roadKey = pts => pts.map(p => p.lat.toFixed(5) + "," + p.lng.toFixed(5)).join(";");
+  const navRoutePts = () => {
+    if (screen !== "navigate") return null;
+    const straight = navPath();
+    if (navRoad && straight && navRoad.key === roadKey(straight)) return navRoad.pts;
+    return straight;
+  };
+  const isRoad = () => !!(navRoad && navRoad.src === "road" && navPath() && navRoad.key === roadKey(navPath()));
+  const kmText = m => (m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km");
+  async function loadRoadRoute() {
+    const straight = navPath();
+    if (!straight || straight.length < 2) { navRoad = null; return; }
+    const key = roadKey(straight);
+    if (navRoad && navRoad.key === key) return;             // already have this route
+    navRoad = { key, pts: straight, src: "line", loading: true };
+    render();
+    try {
+      const coords = straight.map(p => p.lng + "," + p.lat).join(";");
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`);
+      const j = await res.json();
+      const rt = j.code === "Ok" && j.routes && j.routes[0];
+      if (!rt) throw new Error("no route");
+      navRoad = { key, src: "road", m: Math.round(rt.distance), min: Math.max(1, Math.round(rt.duration / 60)),
+        pts: rt.geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), loading: false };
+    } catch (e) {
+      navRoad = { key, pts: straight, src: "line", loading: false };   // straight line, noted on screen
+    }
+    render();
+  }
+
   function navigateScreen() {
     const from = S.me || S.HOME;
+    const road = isRoad();
+    const roadNote = navRoad && navRoad.loading ? "Finding the route along roads…"
+      : road ? "route along roads (OpenStreetMap)"
+      : navigator.onLine ? "road route not available — straight line" : "offline — straight line";
     if (navTarget) {                            // one stop
       const r = S.find(navTarget), p = r && r.pin;
       if (!r || !p) return `<div class="pad"><p class="dim">This stop has no pin yet — save a location first.</p><button class="btn" data-a="back">Back</button></div>`;
       const m = S.meters(from, p);
+      const dist = road ? kmText(navRoad.m) + " by road" : m + " m in a straight line";
+      const min = road ? navRoad.min : eta(m);
+      const pts = road ? navRoad.pts : [from, p];
+      const dir = pts.length > 1 ? bearing(pts[0], pts[1]) : bearing(from, p);
       return `<div class="slot"></div><div class="pad"><h2>${esc(r.name)}</h2><small>${esc(r.type)} · ${esc(r.note)}</small>
-      <div class="navbox"><b>Head ${bearing(from, p)}</b><small>${m} m · about ${eta(m)} min by bike</small></div>
+      <div class="navbox"><b>Head ${dir}</b><small>${dist} · about ${min} min</small><small>${roadNote}</small></div>
       <p>${p.landmark ? "Near " + esc(p.landmark) : ""}<br><em class="tag">${esc(p.status)}</em></p>
       <a class="btn pri" target="_blank" rel="noopener" href="${dirHref(from, p)}">Open in Google Maps</a>
       <button class="btn" data-a="back">Back</button></div>`;
@@ -116,9 +156,11 @@ function PhoneApp(root, role) {
       cur = r.pin;
       return `<div class="mini"><span>${i + 1}. ${esc(r.name)}</span><small>${dir} · ${d} m</small></div>`;
     }).join("");
-    return `<div class="slot"></div><div class="pad"><h2>Today's route</h2><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small>
-    <div class="navbox"><b>Start: head ${bearing(from, rt.stops[0].pin)}</b><small>first stop ${S.meters(from, rt.stops[0].pin)} m away</small></div>
-    ${legs}
+    const total = road ? `${kmText(navRoad.m)} by road · about ${navRoad.min} min` : `${rt.km} km · about ${rt.min} min (straight line)`;
+    const first = road && navRoad.pts.length > 1 ? bearing(navRoad.pts[0], navRoad.pts[1]) : bearing(from, rt.stops[0].pin);
+    return `<div class="slot"></div><div class="pad"><h2>Today's route</h2><small>${rt.stops.length} stops · ${total}${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small>
+    <div class="navbox"><b>Start: head ${first}</b><small>first stop ${S.meters(from, rt.stops[0].pin)} m away (straight line)</small><small>${roadNote}</small></div>
+    ${legs}<small class="dim" style="text-align:left;margin-top:6px">Leg distances are straight-line; the total follows the roads.</small>
     <a class="btn pri" target="_blank" rel="noopener" href="${rt.href}">Open in Google Maps</a>
     <button class="btn" data-a="back">Back to list</button></div>`;
   }
@@ -243,7 +285,7 @@ function PhoneApp(root, role) {
       const rows = screen === "list" ? S.visits()
         : screen === "navigate" ? (navTarget ? [S.find(navTarget)].filter(Boolean) : S.visits())
         : [S.find(id)].filter(Boolean);
-      map.update(rows, { route: navPath() });
+      map.update(rows, { route: navRoutePts() });
     }
   }
 
@@ -260,8 +302,8 @@ function PhoneApp(root, role) {
     if (a === "retry") { S.boot(); render(); return; }
     if (a === "map") screen = "list";
     if (a === "open") { screen = "client"; id = n; body.scrollTop = 0; }
-    if (a === "navigate") { navTarget = id; screen = "navigate"; body.scrollTop = 0; }
-    if (a === "route") { navTarget = null; screen = "navigate"; body.scrollTop = 0; }
+    if (a === "navigate") { navTarget = id; screen = "navigate"; body.scrollTop = 0; loadRoadRoute(); }
+    if (a === "route") { navTarget = null; screen = "navigate"; body.scrollTop = 0; loadRoadRoute(); }
     if (a === "back") {
       if (sheet) { sheet = false; photo = ""; }
       else if (screen === "admit" || screen === "coverage") screen = "list";

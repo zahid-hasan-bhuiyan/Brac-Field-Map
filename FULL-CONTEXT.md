@@ -53,11 +53,11 @@ Status: Done = in code/, Partial, To do.
 | F5 | On new admission by CDO/BM the location is pinned for that user | Owner | Done (admission screen, one tap pins it; "pin later" never blocks) |
 | F6 | Prompt to save location when a collection/visit is saved and no pin exists | Proposed | Done (simulated button) |
 | F7 | Location visible from the client profile | Owner | Done |
-| F8 | Navigate to client | Proposed | Done (in-app Navigate screen: blue route line on our map, "Head north-west · 381 m · about 1 min by bike"; "Open in Google Maps" kept as the turn-by-turn fallback) |
+| F8 | Navigate to client | Proposed | Done (in-app Navigate screen: route drawn along real roads — geometry from OSRM/OpenStreetMap, free, no key — "Head west · 967 m by road · about 2 min"; straight-line fallback with a note when offline; "Open in Google Maps" kept as the turn-by-turn fallback) |
 | F9 | Pin VO meeting places | Owner | Done (VO profile with meeting day/time, members, pin and Navigate) |
 | F10 | Wrong pin correction; moved pins reviewed by BM | Proposed | Done (flag + Accept + Redo keeps old pin, decisions sync through the server) |
 | F11 | Today's visit list in a sensible order | Proposed | Done (rule 5: VO meetings by time, then overdue, then nearest-neighbour from the current position) |
-| F12 | Better daily route for BM | Owner | Done ("Today's route" card: ordered stops, distance, time estimate; "Start route" opens the in-app route screen — blue line on the map, first-stop direction, per-stop legs — with a multi-stop Google Maps link as fallback) |
+| F12 | Better daily route for BM | Owner | Done ("Today's route" card: ordered stops, distance, time estimate; "Start route" opens the in-app route screen — road-following blue line (OSRM/OpenStreetMap), first-stop direction, per-stop legs, by-road total — with a multi-stop Google Maps link as fallback) |
 | F13 | Management view: coverage, gaps, weak (overdue) areas | Owner | Done (BM tap "Branch pinned" for the phone screen; "DCS Web (AM/RM)" pill for the wide panel with map and layer toggles) |
 | F14 | CDO's saved pin appears on BM's phone (shared backend) | Proposed, needed for "real live end to end" | Done (server + 10 s poll + online event; tested on two phones) |
 | F15 | Login and role-based access | Proposed | Done (staff code + PIN, HMAC token 12 h, scrypt hashes, CDO/BM server-side checks) |
@@ -87,7 +87,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 
 ## Screens
 1. Home: as above plus a fifth tile "Field Map" with a "new" badge.
-2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). Tapping the blue "my location" dot — or the round recenter button at the map's bottom-right — centres the map on the current position (like Google Maps). The route card's "Start route" and a client's "Navigate" open the in-app Navigate screen: the route drawn as a blue line on the map, a direction box ("Head north-east · 381 m · about 1 min by bike"), the ordered legs for the whole route, and "Open in Google Maps" kept as the turn-by-turn fallback. When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
+2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). Tapping the blue "my location" dot — or the round recenter button at the map's bottom-right — centres the map on the current position (like Google Maps). The route card's "Start route" and a client's "Navigate" open the in-app Navigate screen: the route drawn along real roads as a blue line (geometry from OSRM / OpenStreetMap — free, no key), a direction box ("Head west · 967 m by road · about 2 min" + "route along roads (OpenStreetMap)"), the ordered legs for the whole route, and "Open in Google Maps" kept as the turn-by-turn fallback. Without a network or when OSRM is unreachable the screen says "road route not available — straight line" and draws the straight line. When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
 3. Client: map, name, status, landmark; Navigate, Save location here / Pin is wrong, Collection saved / Visit done.
 4. Capture bottom sheet: GPS accuracy, landmark chips (Mosque, School, Pond, Bazar), Save location, Skip.
 5. Admission step and VO profile: built (Step 2).
@@ -153,6 +153,8 @@ CDO: own VOs and clients. BM: whole branch and reviews. AM/RM: aggregated covera
 ## Offline
 Implemented in Step 3: today's list is cached in localStorage per phone (`fieldmap-v2:rows:<role>`). Every write goes into a FIFO queue (`fieldmap-v2:queue:<role>`) with a client-made request_id and replays in order; the queue only drains when it is empty at the start of a flush, so nothing is sent twice. The list shows an offline banner while the queue has work or the server is unreachable, and a "Synced" toast when it drains. Server wins on conflicts except newer captures. Offline map: a service worker (`code/sw.js`) keeps the app shell and every map asset the phone has already seen (the Maps script, its modules, the tiles of the area last viewed), capped at 400 entries, so with no network the app still opens and the map still shows the last area, with an "Offline — showing the last map area" badge on it.
 
+**Directions.** The navigate screen asks OSRM (`router.project-osrm.org`, OpenStreetMap data) for the route along real roads — free, no API key, no billing, CORS-open — and draws the returned geometry as a blue line with the by-road distance and duration. Each route is cached per path, so the 10 s poll never refetches. If the request fails (offline, server down, quota) the screen says so and falls back to the straight line it can always draw. Production can swap the URL for a self-hosted OSRM or the Google Directions API without touching the UI (09 cost sheet).
+
 ## Route (Step 4)
 Rule 5 drives the list order in `store.js visits()`: VO meetings by meeting time, then overdue (closest first), then everything else as one nearest-neighbour chain from the current position; finished visits sink to the bottom. The "Today's route" card adds up the straight-line legs of the pinned stops and estimates time at 21 km/h plus 4 minutes per stop (demo assumption); "Open in Google Maps" sends up to 10 stops as one two-wheeler route. Route optimisation (Compute Routes) stays a later option (04 Maps).
 
@@ -187,6 +189,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 - Browser: wrong PIN error; both phones log in; visit/pin/flag sync to BM; BM Accept and Redo; CDO sees the redo hint; admission + photo round-trip; offline queue (server killed → 3 ops queued, banner on both phones → server back → queue 0, "Synced", server rows correct, BM sees them).
 - Offline map: service worker registered and controlling the page (`fieldmap-shell-v1` 10 entries, `fieldmap-assets-v1` 16 entries incl. `maps.googleapis.com` / `maps.gstatic.com` / fonts and map tiles); pins — VO `#7b1fa2` + "VO", clients `#e91e78`; forced offline → map badge "Offline — showing the last map area", online again → badge hidden; selftest `GET /sw.js` ok (70 checks).
 - In-app direction: recenter button visible on the map; pan away → button click returns the centre to the demo position (24.394/91.435 → 24.374/91.415); the blue dot's click does the same; "Start route" → Navigate screen ("Start: head north-east · first stop 195 m", legs "1. Shapla VO north-east · 195 m / 2. Amena south-west · 181 m / 3. Salma north-west · 342 m", Google Maps fallback link), route polyline 4 points, visible, map fits to zoom 16, line cleared on Back; client "Navigate" → "Head north-west · 381 m · about 1 min by bike" with back to the client; console clean.
+- By-road routing (OSRM/OpenStreetMap): "Start route" → total "3 stops · 3.1 km by road · about 7 min", road-following line of 90 geometry points, note "route along roads (OpenStreetMap)"; client "Navigate" → "Head west · 967 m by road · about 2 min", line 29 points; fetch blocked (simulated offline/OSRM down) → "road route not available — straight line", total "(straight line)", line back to 4 points, screen still usable; console clean.
 - Not tested: a real Maps key, a real phone, real GPS/camera, 360 px, storage-full rollback, two different machines.
 
 # Step 4 test run (2026-12-28)
@@ -197,7 +200,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
 Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
 1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO, BM and BAO phones exactly like the DCS dashboard (the BAO phone is a shell with only the DCS tile, as in the screenshot); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
-2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, **Start route**), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere. **Start route** draws the blue route line on the map with "Head north-east · first stop 195 m" and the ordered legs — directions stay inside the app ("Open in Google Maps" is only a fallback). Tap the blue dot (or the round button at the map's right) -> the map jumps back to your position.
+2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, **Start route**), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere. **Start route** draws the blue route line **along the roads** (OpenStreetMap, "3 stops · 3.1 km by road · about 7 min") with the first-stop direction and the ordered legs — directions stay inside the app ("Open in Google Maps" is only a fallback). Tap the blue dot (or the round button at the map's right) -> the map jumps back to your position.
 3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
 4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
 5. **BM sees it live** (40 s): look at the BM phone (10 s poll) -> Rahima appears with the new pin; BM's stat card "Branch pinned" went up; BM does not see Collection rows (CDO's job) but sees the same branch coverage.
@@ -312,7 +315,7 @@ Done:
 
 - **VO pin colours + offline map** (`map.js`, `sw.js`, `main.js`, `web.js`, `app.css`): VO stops are purple `#7b1fa2` with the "VO" glyph, clients pink `#e91e78`, overdue red `#d5122b` (phone list and the DCS Web coverage map). New service worker `code/sw.js` registers from `main.js`: it precaches the app shell (network first, so a deploy is picked up) and keeps every map asset already seen — the Maps script and its modules, the fonts, the tiles of the area last viewed — stale-while-revalidate, capped at 400 entries; with no network the app still opens and the map shows the last area with an "Offline — showing the last map area" badge (hidden again when online). Data offline is unchanged (store.js queue). Selftest gained a `GET /sw.js` check → **70/70**. Browser-tested: SW registered and controlling the page (shell 10 / assets 16 entries incl. `maps.googleapis.com`, `maps.gstatic.com`, fonts, tiles), pin colours `#7b1fa2` / `#e91e78`, forced offline → badge visible, online → hidden, console clean.
 
-- **In-app direction + map recenter** (`map.js`, `phone.js`, `app.css`): tapping the blue "me" dot or the new round recenter button (map bottom-right) centres the map on the current position. "Navigate" on a client profile and the route card's "Start route" open an in-app Navigate screen — the route drawn as a blue geodesic line on the map (fit to the route), a direction box with the compass bearing, distance and bike ETA ("Head north-west · 381 m · about 1 min by bike"), the ordered legs with per-leg bearings for the whole day, and "Open in Google Maps" kept as the turn-by-turn fallback (real turn-by-turn inside the app would need the Directions API + billing). Browser-tested: recenter button and blue-dot tap both return the centre (24.394/91.435 → 24.374/91.415), route polyline 4 points visible and cleared on Back, navigate back-chain (list → route → list, client → navigate → client → list), console clean.
+- **In-app direction + map recenter** (`map.js`, `phone.js`, `app.css`): tapping the blue "me" dot or the new round recenter button (map bottom-right) centres the map on the current position. "Navigate" on a client profile and the route card's "Start route" open an in-app Navigate screen — the route drawn as a blue line **along real roads** (geometry fetched from OSRM / OpenStreetMap: free, no key, no billing; cached per path so the poll never refetches), a direction box with the compass bearing, by-road distance and duration ("Head west · 967 m by road · about 2 min · route along roads (OpenStreetMap)"), the ordered legs with per-leg bearings for the whole day, and "Open in Google Maps" kept as the turn-by-turn fallback. When OSRM is unreachable (offline, quota) the screen says "road route not available — straight line" and draws the straight line instead. Browser-tested: recenter button and blue-dot tap both return the centre (24.394/91.435 → 24.374/91.415), road route 90 geometry points / 3.1 km by road for the day and 29 points / 967 m for one client, blocked-OSRM fallback to the straight line with the note, navigate back-chain (list → route → list, client → navigate → client → list), console clean.
 
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
@@ -1138,7 +1141,7 @@ const shrink = f => new Promise(res => {
 function PhoneApp(root, role) {
   const S = Store.make(role);                      // this phone's own session
   const map = MapView();
-  let screen = "home", id = null, sheet = false, mark = "", navTarget = null;
+  let screen = "home", id = null, sheet = false, mark = "", navTarget = null, navRoad = null;
   let admitName = "", admitVo = "", err = "", photo = "";
   let cov = null;                                 // F13 coverage, loaded on demand
   let loginCode = role === "CDO" ? "00000101" : "00000201", loginPin = "1234";
@@ -1184,14 +1187,54 @@ function PhoneApp(root, role) {
     return dests.length ? [from, ...dests] : null;
   };
 
+  // Road geometry: OSRM (OpenStreetMap) returns the route along real roads —
+  // free, no key, no billing. Offline or unreachable -> the straight line.
+  const roadKey = pts => pts.map(p => p.lat.toFixed(5) + "," + p.lng.toFixed(5)).join(";");
+  const navRoutePts = () => {
+    if (screen !== "navigate") return null;
+    const straight = navPath();
+    if (navRoad && straight && navRoad.key === roadKey(straight)) return navRoad.pts;
+    return straight;
+  };
+  const isRoad = () => !!(navRoad && navRoad.src === "road" && navPath() && navRoad.key === roadKey(navPath()));
+  const kmText = m => (m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km");
+  async function loadRoadRoute() {
+    const straight = navPath();
+    if (!straight || straight.length < 2) { navRoad = null; return; }
+    const key = roadKey(straight);
+    if (navRoad && navRoad.key === key) return;             // already have this route
+    navRoad = { key, pts: straight, src: "line", loading: true };
+    render();
+    try {
+      const coords = straight.map(p => p.lng + "," + p.lat).join(";");
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`);
+      const j = await res.json();
+      const rt = j.code === "Ok" && j.routes && j.routes[0];
+      if (!rt) throw new Error("no route");
+      navRoad = { key, src: "road", m: Math.round(rt.distance), min: Math.max(1, Math.round(rt.duration / 60)),
+        pts: rt.geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), loading: false };
+    } catch (e) {
+      navRoad = { key, pts: straight, src: "line", loading: false };   // straight line, noted on screen
+    }
+    render();
+  }
+
   function navigateScreen() {
     const from = S.me || S.HOME;
+    const road = isRoad();
+    const roadNote = navRoad && navRoad.loading ? "Finding the route along roads…"
+      : road ? "route along roads (OpenStreetMap)"
+      : navigator.onLine ? "road route not available — straight line" : "offline — straight line";
     if (navTarget) {                            // one stop
       const r = S.find(navTarget), p = r && r.pin;
       if (!r || !p) return `<div class="pad"><p class="dim">This stop has no pin yet — save a location first.</p><button class="btn" data-a="back">Back</button></div>`;
       const m = S.meters(from, p);
+      const dist = road ? kmText(navRoad.m) + " by road" : m + " m in a straight line";
+      const min = road ? navRoad.min : eta(m);
+      const pts = road ? navRoad.pts : [from, p];
+      const dir = pts.length > 1 ? bearing(pts[0], pts[1]) : bearing(from, p);
       return `<div class="slot"></div><div class="pad"><h2>${esc(r.name)}</h2><small>${esc(r.type)} · ${esc(r.note)}</small>
-      <div class="navbox"><b>Head ${bearing(from, p)}</b><small>${m} m · about ${eta(m)} min by bike</small></div>
+      <div class="navbox"><b>Head ${dir}</b><small>${dist} · about ${min} min</small><small>${roadNote}</small></div>
       <p>${p.landmark ? "Near " + esc(p.landmark) : ""}<br><em class="tag">${esc(p.status)}</em></p>
       <a class="btn pri" target="_blank" rel="noopener" href="${dirHref(from, p)}">Open in Google Maps</a>
       <button class="btn" data-a="back">Back</button></div>`;
@@ -1204,9 +1247,11 @@ function PhoneApp(root, role) {
       cur = r.pin;
       return `<div class="mini"><span>${i + 1}. ${esc(r.name)}</span><small>${dir} · ${d} m</small></div>`;
     }).join("");
-    return `<div class="slot"></div><div class="pad"><h2>Today's route</h2><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small>
-    <div class="navbox"><b>Start: head ${bearing(from, rt.stops[0].pin)}</b><small>first stop ${S.meters(from, rt.stops[0].pin)} m away</small></div>
-    ${legs}
+    const total = road ? `${kmText(navRoad.m)} by road · about ${navRoad.min} min` : `${rt.km} km · about ${rt.min} min (straight line)`;
+    const first = road && navRoad.pts.length > 1 ? bearing(navRoad.pts[0], navRoad.pts[1]) : bearing(from, rt.stops[0].pin);
+    return `<div class="slot"></div><div class="pad"><h2>Today's route</h2><small>${rt.stops.length} stops · ${total}${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small>
+    <div class="navbox"><b>Start: head ${first}</b><small>first stop ${S.meters(from, rt.stops[0].pin)} m away (straight line)</small><small>${roadNote}</small></div>
+    ${legs}<small class="dim" style="text-align:left;margin-top:6px">Leg distances are straight-line; the total follows the roads.</small>
     <a class="btn pri" target="_blank" rel="noopener" href="${rt.href}">Open in Google Maps</a>
     <button class="btn" data-a="back">Back to list</button></div>`;
   }
@@ -1331,7 +1376,7 @@ function PhoneApp(root, role) {
       const rows = screen === "list" ? S.visits()
         : screen === "navigate" ? (navTarget ? [S.find(navTarget)].filter(Boolean) : S.visits())
         : [S.find(id)].filter(Boolean);
-      map.update(rows, { route: navPath() });
+      map.update(rows, { route: navRoutePts() });
     }
   }
 
@@ -1348,8 +1393,8 @@ function PhoneApp(root, role) {
     if (a === "retry") { S.boot(); render(); return; }
     if (a === "map") screen = "list";
     if (a === "open") { screen = "client"; id = n; body.scrollTop = 0; }
-    if (a === "navigate") { navTarget = id; screen = "navigate"; body.scrollTop = 0; }
-    if (a === "route") { navTarget = null; screen = "navigate"; body.scrollTop = 0; }
+    if (a === "navigate") { navTarget = id; screen = "navigate"; body.scrollTop = 0; loadRoadRoute(); }
+    if (a === "route") { navTarget = null; screen = "navigate"; body.scrollTop = 0; loadRoadRoute(); }
     if (a === "back") {
       if (sheet) { sheet = false; photo = ""; }
       else if (screen === "admit" || screen === "coverage") screen = "list";
