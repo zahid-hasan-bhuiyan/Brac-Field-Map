@@ -11,11 +11,11 @@ Status: Done = in code/, Partial, To do.
 | F5 | On new admission by CDO/BM the location is pinned for that user | Owner | Done (admission screen, one tap pins it; "pin later" never blocks) |
 | F6 | Prompt to save location when a collection/visit is saved and no pin exists | Proposed | Done (simulated button) |
 | F7 | Location visible from the client profile | Owner | Done |
-| F8 | Navigate to client (opens Google Maps) | Proposed | Done |
+| F8 | Navigate to client | Proposed | Done (in-app Navigate screen: blue route line on our map, "Head north-west · 381 m · about 1 min by bike"; "Open in Google Maps" kept as the turn-by-turn fallback) |
 | F9 | Pin VO meeting places | Owner | Done (VO profile with meeting day/time, members, pin and Navigate) |
 | F10 | Wrong pin correction; moved pins reviewed by BM | Proposed | Done (flag + Accept + Redo keeps old pin, decisions sync through the server) |
 | F11 | Today's visit list in a sensible order | Proposed | Done (rule 5: VO meetings by time, then overdue, then nearest-neighbour from the current position) |
-| F12 | Better daily route for BM | Owner | Done ("Today's route" card: ordered stops, distance, time estimate, one multi-stop Google Maps link) |
+| F12 | Better daily route for BM | Owner | Done ("Today's route" card: ordered stops, distance, time estimate; "Start route" opens the in-app route screen — blue line on the map, first-stop direction, per-stop legs — with a multi-stop Google Maps link as fallback) |
 | F13 | Management view: coverage, gaps, weak (overdue) areas | Owner | Done (BM tap "Branch pinned" for the phone screen; "DCS Web (AM/RM)" pill for the wide panel with map and layer toggles) |
 | F14 | CDO's saved pin appears on BM's phone (shared backend) | Proposed, needed for "real live end to end" | Done (server + 10 s poll + online event; tested on two phones) |
 | F15 | Login and role-based access | Proposed | Done (staff code + PIN, HMAC token 12 h, scrypt hashes, CDO/BM server-side checks) |

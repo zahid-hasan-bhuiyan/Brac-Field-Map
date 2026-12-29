@@ -28,6 +28,11 @@ body{background:#141216;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 .badge{position:absolute;top:-6px;right:0;background:#d5122b;color:#fff;border-radius:9px;font-size:9px;padding:1px 5px}
 .map{height:260px;background:#e8efe6;position:relative;overflow:hidden}
 .mapoff{position:absolute;left:6px;bottom:6px;z-index:5;background:#000b;color:#fff;font-size:10px;padding:3px 8px;border-radius:9px;pointer-events:none}
+.recenter{position:absolute;right:8px;bottom:8px;z-index:6;display:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:50%;background:#fff;border:1px solid #e0dadd;box-shadow:0 1px 5px #0003;color:#1a73e8;cursor:pointer}
+.recenter:active{background:#eef3fd}
+.navbox{background:#fff;border:1px solid #e6dfe1;border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.navbox b{font-size:15px;color:#141216}
+.navbox small{color:#6d6468;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
 .stat,.card{background:#fff;border:1px solid #e6dfe1;border-radius:12px;padding:10px}
 .stat b{display:block;font-size:20px;color:#e91e78}.stat{text-align:center;font-size:11px}

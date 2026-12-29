@@ -50,7 +50,7 @@ const shrink = f => new Promise(res => {
 function PhoneApp(root, role) {
   const S = Store.make(role);                      // this phone's own session
   const map = MapView();
-  let screen = "home", id = null, sheet = false, mark = "";
+  let screen = "home", id = null, sheet = false, mark = "", navTarget = null;
   let admitName = "", admitVo = "", err = "", photo = "";
   let cov = null;                                 // F13 coverage, loaded on demand
   let loginCode = role === "CDO" ? "00000101" : "00000201", loginPin = "1234";
@@ -74,6 +74,54 @@ function PhoneApp(root, role) {
       `&destination=${pts[pts.length - 1]}&waypoints=${encodeURIComponent(pts.slice(0, -1).slice(0, 9).join("|"))}&travelmode=two-wheeler`;
     return { stops, noPin: undone.length - stops.length, km: km.toFixed(1), min: Math.round(km / 0.35) + stops.length * 4, href };
   };
+
+  // In-app direction: compass bearing and a bike estimate (~350 m/min) so the
+  // navigate screen can guide without leaving the app. The external Google
+  // Maps link stays as the turn-by-turn fallback.
+  const bearing = (a, b) => {
+    const dLng = (b.lng - a.lng) * Math.PI / 180, lat1 = a.lat * Math.PI / 180, lat2 = b.lat * Math.PI / 180;
+    const y = Math.sin(dLng) * Math.cos(lat2), x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+    const deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(deg / 45) % 8];
+  };
+  const eta = m => Math.max(1, Math.round(m / 350));       // ~21 km/h by bike
+  const dirHref = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=two-wheeler`;
+
+  // The path drawn on the map while the navigate screen is open.
+  const navPath = () => {
+    if (screen !== "navigate") return null;
+    const from = S.me || S.HOME;
+    const dests = navTarget ? [S.find(navTarget)?.pin].filter(Boolean)
+      : S.visits().filter(r => !r.done && r.pin).map(r => r.pin);
+    return dests.length ? [from, ...dests] : null;
+  };
+
+  function navigateScreen() {
+    const from = S.me || S.HOME;
+    if (navTarget) {                            // one stop
+      const r = S.find(navTarget), p = r && r.pin;
+      if (!r || !p) return `<div class="pad"><p class="dim">This stop has no pin yet — save a location first.</p><button class="btn" data-a="back">Back</button></div>`;
+      const m = S.meters(from, p);
+      return `<div class="slot"></div><div class="pad"><h2>${esc(r.name)}</h2><small>${esc(r.type)} · ${esc(r.note)}</small>
+      <div class="navbox"><b>Head ${bearing(from, p)}</b><small>${m} m · about ${eta(m)} min by bike</small></div>
+      <p>${p.landmark ? "Near " + esc(p.landmark) : ""}<br><em class="tag">${esc(p.status)}</em></p>
+      <a class="btn pri" target="_blank" rel="noopener" href="${dirHref(from, p)}">Open in Google Maps</a>
+      <button class="btn" data-a="back">Back</button></div>`;
+    }
+    const rt = routeInfo();                      // the whole day
+    if (!rt) return `<div class="pad"><p class="dim">Not enough pinned stops for a route.</p><button class="btn" data-a="back">Back</button></div>`;
+    let cur = from;
+    const legs = rt.stops.map((r, i) => {
+      const d = S.meters(cur, r.pin), dir = bearing(cur, r.pin);
+      cur = r.pin;
+      return `<div class="mini"><span>${i + 1}. ${esc(r.name)}</span><small>${dir} · ${d} m</small></div>`;
+    }).join("");
+    return `<div class="slot"></div><div class="pad"><h2>Today's route</h2><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small>
+    <div class="navbox"><b>Start: head ${bearing(from, rt.stops[0].pin)}</b><small>first stop ${S.meters(from, rt.stops[0].pin)} m away</small></div>
+    ${legs}
+    <a class="btn pri" target="_blank" rel="noopener" href="${rt.href}">Open in Google Maps</a>
+    <button class="btn" data-a="back">Back to list</button></div>`;
+  }
 
   const home = () => {
     const st = S.staff;
@@ -99,7 +147,7 @@ function PhoneApp(root, role) {
       ? `<button class="stat" data-a="coverage" title="Coverage, gaps and overdue areas"><b>${st.pinned_pct}%</b>Branch pinned</button>`
       : `<div class="stat"><b>${st.pinned_pct}%</b>Branch pinned</div>`;
     const rt = routeInfo();
-    const routeCard = rt ? `<div class="route"><span><b>Today's route</b><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small></span><a class="btn pri" href="${rt.href}" target="_blank" rel="noopener">Open in Google Maps</a></div>` : "";
+    const routeCard = rt ? `<div class="route"><span><b>Today's route</b><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small></span><button class="btn pri" data-a="route">Start route</button></div>` : "";
     return `<div class="slot"></div>${banner}<div class="stats"><div class="stat"><b>${st.visits_left}</b>Visits left</div><div class="stat"><b>${st.no_pin}</b>No pin</div>${stat3}</div>${routeCard}${flags}<div class="pad"><button class="btn pri" data-a="admit">＋ New admission</button></div>${rows.map(card).join("")}<div class="pad"><button class="btn" data-a="reset">Reset sample data</button><button class="btn" data-a="logout">Log out</button></div>`;
   }
 
@@ -160,7 +208,7 @@ function PhoneApp(root, role) {
     const adm = r.admitted ? `<small>Admitted ${esc(r.admitted)}</small>` : "";
     const pic = p && p.photo ? `<img class="thumb big" src="${p.photo}" alt="House photo">` : "";
     return `<div class="slot"></div><div class="pad"><h2>${esc(r.name)}</h2><small>${esc(r.type)} · ${esc(r.note)}</small><p>${p ? `<em class="tag">${esc(p.status)}</em> ${p.landmark ? "Near " + esc(p.landmark) : ""}` : "No location saved yet"}</p>${vo}${adm}${pic}${hint}
-    ${p ? `<a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=two-wheeler">Navigate</a>` : ""}
+    ${p ? `<button class="btn pri" data-a="navigate">Navigate</button><a class="btn ghost" target="_blank" rel="noopener" href="${dirHref(S.me || S.HOME, p)}">Open in Google Maps instead</a>` : ""}
     <button class="btn ${p ? "" : "pri"}" data-a="capture">${p ? "Pin is wrong" : "Save location here"}</button>
     <button class="btn" data-a="visit" ${r.done ? "disabled" : ""}>${r.done ? "Visit saved" : r.type === "Collection" ? "Collection saved" : "Visit done"}</button></div>`;
   }
@@ -178,19 +226,25 @@ function PhoneApp(root, role) {
     const gated = S.status === "login" || S.status === "loading" || S.status === "error";
     bar.innerHTML = (screen === "home" || gated)
       ? `<h1>${USERS[role][0]}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}<i>${role === "CDO" ? 2 : 1}</i></span><b style="color:#e91e78">⋮</b>`
-      : `<button data-a="back" aria-label="Back">‹</button><h1>${screen === "list" ? "Field Map" : screen === "admit" ? "New admission" : screen === "coverage" ? "Coverage" : screen === "client" && S.find(id)?.type === "VO meeting" ? "VO Profile" : "Client"}</h1>`;
+      : `<button data-a="back" aria-label="Back">‹</button><h1>${screen === "list" ? "Field Map" : screen === "navigate" ? "Navigate" : screen === "admit" ? "New admission" : screen === "coverage" ? "Coverage" : screen === "client" && S.find(id)?.type === "VO meeting" ? "VO Profile" : "Client"}</h1>`;
     const top = body.scrollTop;
     const typed = document.activeElement?.id === "admitName" ? document.activeElement.selectionStart : null;
     let html;
     if (S.status === "login") html = loginScreen();
     else if (S.status === "loading") html = loadingScreen();
     else if (S.status === "error") html = errorScreen();
-    else html = (screen === "home" ? home() : screen === "list" ? list() : screen === "admit" ? admitScreen() : screen === "coverage" ? coverageScreen() : client()) + (sheet ? capture() : "");
+    else html = (screen === "home" ? home() : screen === "list" ? list() : screen === "navigate" ? navigateScreen() : screen === "admit" ? admitScreen() : screen === "coverage" ? coverageScreen() : client()) + (sheet ? capture() : "");
     body.innerHTML = html;
     body.scrollTop = top;
     if (typed !== null) { const i = body.querySelector("#admitName"); if (i) { i.focus(); i.setSelectionRange(typed, typed); } }
     const slot = body.querySelector(".slot");
-    if (slot) { slot.replaceWith(map.el); map.update(screen === "list" ? S.visits() : [S.find(id)].filter(Boolean)); }
+    if (slot) {
+      slot.replaceWith(map.el);
+      const rows = screen === "list" ? S.visits()
+        : screen === "navigate" ? (navTarget ? [S.find(navTarget)].filter(Boolean) : S.visits())
+        : [S.find(id)].filter(Boolean);
+      map.update(rows, { route: navPath() });
+    }
   }
 
   root.addEventListener("click", e => {
@@ -206,9 +260,12 @@ function PhoneApp(root, role) {
     if (a === "retry") { S.boot(); render(); return; }
     if (a === "map") screen = "list";
     if (a === "open") { screen = "client"; id = n; body.scrollTop = 0; }
+    if (a === "navigate") { navTarget = id; screen = "navigate"; body.scrollTop = 0; }
+    if (a === "route") { navTarget = null; screen = "navigate"; body.scrollTop = 0; }
     if (a === "back") {
       if (sheet) { sheet = false; photo = ""; }
       else if (screen === "admit" || screen === "coverage") screen = "list";
+      else if (screen === "navigate") screen = navTarget ? "client" : "list";
       else screen = screen === "client" ? "list" : "home";
     }
     if (a === "coverage") { screen = "coverage"; cov = null; body.scrollTop = 0; loadCoverage(); }

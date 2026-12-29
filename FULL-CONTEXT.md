@@ -53,11 +53,11 @@ Status: Done = in code/, Partial, To do.
 | F5 | On new admission by CDO/BM the location is pinned for that user | Owner | Done (admission screen, one tap pins it; "pin later" never blocks) |
 | F6 | Prompt to save location when a collection/visit is saved and no pin exists | Proposed | Done (simulated button) |
 | F7 | Location visible from the client profile | Owner | Done |
-| F8 | Navigate to client (opens Google Maps) | Proposed | Done |
+| F8 | Navigate to client | Proposed | Done (in-app Navigate screen: blue route line on our map, "Head north-west · 381 m · about 1 min by bike"; "Open in Google Maps" kept as the turn-by-turn fallback) |
 | F9 | Pin VO meeting places | Owner | Done (VO profile with meeting day/time, members, pin and Navigate) |
 | F10 | Wrong pin correction; moved pins reviewed by BM | Proposed | Done (flag + Accept + Redo keeps old pin, decisions sync through the server) |
 | F11 | Today's visit list in a sensible order | Proposed | Done (rule 5: VO meetings by time, then overdue, then nearest-neighbour from the current position) |
-| F12 | Better daily route for BM | Owner | Done ("Today's route" card: ordered stops, distance, time estimate, one multi-stop Google Maps link) |
+| F12 | Better daily route for BM | Owner | Done ("Today's route" card: ordered stops, distance, time estimate; "Start route" opens the in-app route screen — blue line on the map, first-stop direction, per-stop legs — with a multi-stop Google Maps link as fallback) |
 | F13 | Management view: coverage, gaps, weak (overdue) areas | Owner | Done (BM tap "Branch pinned" for the phone screen; "DCS Web (AM/RM)" pill for the wide panel with map and layer toggles) |
 | F14 | CDO's saved pin appears on BM's phone (shared backend) | Proposed, needed for "real live end to end" | Done (server + 10 s poll + online event; tested on two phones) |
 | F15 | Login and role-based access | Proposed | Done (staff code + PIN, HMAC token 12 h, scrypt hashes, CDO/BM server-side checks) |
@@ -87,7 +87,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 
 ## Screens
 1. Home: as above plus a fifth tile "Field Map" with a "new" badge.
-2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
+2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). Tapping the blue "my location" dot — or the round recenter button at the map's bottom-right — centres the map on the current position (like Google Maps). The route card's "Start route" and a client's "Navigate" open the in-app Navigate screen: the route drawn as a blue line on the map, a direction box ("Head north-east · 381 m · about 1 min by bike"), the ordered legs for the whole route, and "Open in Google Maps" kept as the turn-by-turn fallback. When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
 3. Client: map, name, status, landmark; Navigate, Save location here / Pin is wrong, Collection saved / Visit done.
 4. Capture bottom sheet: GPS accuracy, landmark chips (Mosque, School, Pond, Bazar), Save location, Skip.
 5. Admission step and VO profile: built (Step 2).
@@ -186,6 +186,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 - `node server/selftest.js` → 63/63 (auth, roles, lists, stats, rules 1-3, idempotency, admissions, photo_url, static serving, path traversal).
 - Browser: wrong PIN error; both phones log in; visit/pin/flag sync to BM; BM Accept and Redo; CDO sees the redo hint; admission + photo round-trip; offline queue (server killed → 3 ops queued, banner on both phones → server back → queue 0, "Synced", server rows correct, BM sees them).
 - Offline map: service worker registered and controlling the page (`fieldmap-shell-v1` 10 entries, `fieldmap-assets-v1` 16 entries incl. `maps.googleapis.com` / `maps.gstatic.com` / fonts and map tiles); pins — VO `#7b1fa2` + "VO", clients `#e91e78`; forced offline → map badge "Offline — showing the last map area", online again → badge hidden; selftest `GET /sw.js` ok (70 checks).
+- In-app direction: recenter button visible on the map; pan away → button click returns the centre to the demo position (24.394/91.435 → 24.374/91.415); the blue dot's click does the same; "Start route" → Navigate screen ("Start: head north-east · first stop 195 m", legs "1. Shapla VO north-east · 195 m / 2. Amena south-west · 181 m / 3. Salma north-west · 342 m", Google Maps fallback link), route polyline 4 points, visible, map fits to zoom 16, line cleared on Back; client "Navigate" → "Head north-west · 381 m · about 1 min by bike" with back to the client; console clean.
 - Not tested: a real Maps key, a real phone, real GPS/camera, 360 px, storage-full rollback, two different machines.
 
 # Step 4 test run (2026-12-28)
@@ -196,7 +197,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
 Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
 1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO, BM and BAO phones exactly like the DCS dashboard (the BAO phone is a shell with only the DCS tile, as in the screenshot); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
-2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, Open in Google Maps), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere.
+2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, **Start route**), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere. **Start route** draws the blue route line on the map with "Head north-east · first stop 195 m" and the ordered legs — directions stay inside the app ("Open in Google Maps" is only a fallback). Tap the blue dot (or the round button at the map's right) -> the map jumps back to your position.
 3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
 4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
 5. **BM sees it live** (40 s): look at the BM phone (10 s poll) -> Rahima appears with the new pin; BM's stat card "Branch pinned" went up; BM does not see Collection rows (CDO's job) but sees the same branch coverage.
@@ -310,6 +311,8 @@ Done:
 - **Screenshot polish** (`index.html`, `app.css`, `phone.js`, `main.js`): full top pill row — left "Dabi All Apps / CDO / BM / BAO / CO", right "DCS Web (AM/RM) / ERP (web) / Fingerprint device: Connected / Reset biometric / Reset sample data" (ERP and biometric give a "not part of this demo" note; the top-bar reset runs `/api/demo/reset` through a logged-in phone session); BAO and CO phone shells (`StaticApp`, decorative — DCS tile + version footer on BAO, no Field Map, scope = open question 2); the three-seated-people illustration and the hand-heart header icon as SVG approximations; tile labels fixed to one line; darker page background and the "© 2026 BRAC Microfinance" footer. Browser-tested: pill switching (ALL = CDO+BM+BAO, CO/BAO alone), tile/ERP/biometric toasts, top-bar reset ("Sample data reset"), CDO login → Field Map list (stats, rule-5 order, route card) with a clean console; layout verified by DOM rects and the accessibility tree.
 
 - **VO pin colours + offline map** (`map.js`, `sw.js`, `main.js`, `web.js`, `app.css`): VO stops are purple `#7b1fa2` with the "VO" glyph, clients pink `#e91e78`, overdue red `#d5122b` (phone list and the DCS Web coverage map). New service worker `code/sw.js` registers from `main.js`: it precaches the app shell (network first, so a deploy is picked up) and keeps every map asset already seen — the Maps script and its modules, the fonts, the tiles of the area last viewed — stale-while-revalidate, capped at 400 entries; with no network the app still opens and the map shows the last area with an "Offline — showing the last map area" badge (hidden again when online). Data offline is unchanged (store.js queue). Selftest gained a `GET /sw.js` check → **70/70**. Browser-tested: SW registered and controlling the page (shell 10 / assets 16 entries incl. `maps.googleapis.com`, `maps.gstatic.com`, fonts, tiles), pin colours `#7b1fa2` / `#e91e78`, forced offline → badge visible, online → hidden, console clean.
+
+- **In-app direction + map recenter** (`map.js`, `phone.js`, `app.css`): tapping the blue "me" dot or the new round recenter button (map bottom-right) centres the map on the current position. "Navigate" on a client profile and the route card's "Start route" open an in-app Navigate screen — the route drawn as a blue geodesic line on the map (fit to the route), a direction box with the compass bearing, distance and bike ETA ("Head north-west · 381 m · about 1 min by bike"), the ordered legs with per-leg bearings for the whole day, and "Open in Google Maps" kept as the turn-by-turn fallback (real turn-by-turn inside the app would need the Directions API + billing). Browser-tested: recenter button and blue-dot tap both return the centre (24.394/91.435 → 24.374/91.415), route polyline 4 points visible and cleared on Back, navigate back-chain (list → route → list, client → navigate → client → list), console clean.
 
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
@@ -534,6 +537,11 @@ body{background:#141216;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 .badge{position:absolute;top:-6px;right:0;background:#d5122b;color:#fff;border-radius:9px;font-size:9px;padding:1px 5px}
 .map{height:260px;background:#e8efe6;position:relative;overflow:hidden}
 .mapoff{position:absolute;left:6px;bottom:6px;z-index:5;background:#000b;color:#fff;font-size:10px;padding:3px 8px;border-radius:9px;pointer-events:none}
+.recenter{position:absolute;right:8px;bottom:8px;z-index:6;display:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:50%;background:#fff;border:1px solid #e0dadd;box-shadow:0 1px 5px #0003;color:#1a73e8;cursor:pointer}
+.recenter:active{background:#eef3fd}
+.navbox{background:#fff;border:1px solid #e6dfe1;border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.navbox b{font-size:15px;color:#141216}
+.navbox small{color:#6d6468;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
 .stat,.card{background:#fff;border:1px solid #e6dfe1;border-radius:12px;padding:10px}
 .stat b{display:block;font-size:20px;color:#e91e78}.stat{text-align:center;font-size:11px}
@@ -986,11 +994,15 @@ const Store = (() => {
 // Pin colours: VO stops purple, clients pink, overdue red (03).
 // An "Offline" badge appears when the network is down: with the service
 // worker (sw.js) the tiles already seen are served from the cache.
+// Controls: tapping the blue "me" dot, or the round recenter button, centres
+// the map on the current position (the behaviour of the blue dot in Google
+// Maps). Passing opts.route draws the in-app direction line (phone.js).
 const MapView = (() => {
   const VO_TONE = "#7b1fa2";
   const isVO = r => r.type === "VO meeting" || r.owner_type === "vo";
   const toneOf = r => (isVO(r) ? VO_TONE : r.tone || "#e91e78");
   const glyphOf = (r, i) => (isVO(r) ? "VO" : String(i + 1));
+  let gmDone = false;
   const ready = new Promise(ok => {
     if (!CONFIG.MAPS_KEY) return;
     window.__gm = ok;
@@ -1002,31 +1014,72 @@ const MapView = (() => {
     const el = document.createElement("div"); el.className = "map";
     const pane = document.createElement("div"); pane.style.cssText = "position:absolute;inset:0";
     const badge = document.createElement("div"); badge.className = "mapoff";
-    el.append(pane, badge);
+    const rc = document.createElement("button");
+    rc.className = "recenter"; rc.type = "button"; rc.title = "My location"; rc.setAttribute("aria-label", "My location");
+    rc.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`;
+    el.append(pane, badge, rc);
     const syncBadge = () => {
       badge.textContent = navigator.onLine ? "" : "Offline — showing the last map area";
       badge.style.display = navigator.onLine ? "none" : "block";
     };
     addEventListener("online", syncBadge); addEventListener("offline", syncBadge); syncBadge();
-    let map, marks = [], rows = [];
+    let map, marks = [], rows = [], routePts = null, routeKey = "", routeLine = null;
+    const recenter = () => {
+      const c = Store.me || Store.HOME;
+      if (map) { map.panTo(c); if (!map.getZoom() || map.getZoom() < 16) map.setZoom(16); }
+      else api.update(rows);                   // sketch: redraw around the current position
+    };
+    rc.onclick = recenter;
+    const drawRoute = () => {
+      if (routeLine) { routeLine.setMap(null); routeLine = null; }
+      if (!routePts || routePts.length < 2) { routeKey = ""; api.routeLine = null; return; }
+      routeLine = new google.maps.Polyline({ map, path: routePts, geodesic: true,
+        strokeColor: "#1a73e8", strokeOpacity: 0.9, strokeWeight: 4 });
+      api.routeLine = routeLine;
+      const key = routePts.map(p => p.lat + "," + p.lng).join(";");
+      if (key !== routeKey) {                  // only re-fit when the route changes, not on every poll
+        routeKey = key;
+        const b = new google.maps.LatLngBounds();
+        routePts.forEach(p => b.extend(p));
+        map.fitBounds(b, 48);
+      }
+    };
     const draw = () => {
       const c = Store.me || Store.HOME, G = google.maps.marker;
       if (!map) map = new google.maps.Map(pane, { center: c, zoom: 15, mapId: "DEMO_MAP_ID", disableDefaultUI: true, zoomControl: true, mapTypeControl: true });
+      api.map = map;
       marks.forEach(m => m.map = null);
       // VO stops read "VO" on the pin, client stops keep the list number.
       marks = rows.map((r, i) => r.pin && new G.AdvancedMarkerElement({ map, position: r.pin, title: r.name,
-        content: new G.PinElement({ glyphText: glyphOf(r, i), background: toneOf(r), borderColor: "#fff", glyphColor: "#fff" }) })).filter(Boolean);
-      if (Store.me) { const d = document.createElement("div"); d.style.cssText = "width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff"; marks.push(new G.AdvancedMarkerElement({ map, position: Store.me, content: d })); }
+        content: new G.PinElement({ glyphText: glyphOf(r, i), background: toneOf(r), borderColor: "#fff", glyphColor: "white" }) })).filter(Boolean);
+      if (Store.me) {
+        const d = document.createElement("div");
+        d.style.cssText = "width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e833;cursor:pointer";
+        const m = new G.AdvancedMarkerElement({ map, position: Store.me, content: d, title: "My location" });
+        m.addEventListener("click", () => recenter());      // tap the blue dot -> recenter, like Google Maps
+        marks.push(m);
+      }
+      drawRoute();
+      rc.style.display = "flex";               // only useful with the real map
     };
-    return { el, update(list) {
+    const api = { el, recenter, update(list, opts) {
       rows = list;
+      routePts = (opts && opts.route) || null;
+      if (!routePts || routePts.length < 2) routeKey = "";
       if (window.google?.maps?.marker) return draw();
+      rc.style.display = "none";
       const c = Store.me || Store.HOME;
       const note = !CONFIG.MAPS_KEY ? "Sketch view: add Maps key"
         : navigator.onLine ? "Loading Google Map…" : "Offline — the map loads when online";
-      pane.innerHTML = `<svg viewBox="0 0 300 200" width="100%" height="100%"><path d="M0 150 Q90 90 150 110T300 40M60 0L110 200" fill="none" stroke="#fff" stroke-width="10"/><circle cx="150" cy="100" r="7" fill="#1a73e8"/>${list.map((r, i) => r.pin ? `<g transform="translate(${150 + (r.pin.lng - c.lng) * 30000},${100 - (r.pin.lat - c.lat) * 30000})"><circle r="12" fill="${toneOf(r)}"/><text y="4" text-anchor="middle" fill="#fff" font-size="${isVO(r) ? 10 : 12}">${glyphOf(r, i)}</text></g>` : "").join("")}<text x="6" y="194" font-size="10">${note}</text></svg>`;
-      if (CONFIG.MAPS_KEY) ready.then(() => { pane.innerHTML = ""; map = null; draw(); });
+      const xy = p => `${150 + (p.lng - c.lng) * 30000},${100 - (p.lat - c.lat) * 30000}`;
+      const rline = routePts && routePts.length > 1
+        ? `<polyline points="${routePts.map(xy).join(" ")}" fill="none" stroke="#1a73e8" stroke-width="4" stroke-linecap="round"/>` : "";
+      pane.innerHTML = `<svg viewBox="0 0 300 200" width="100%" height="100%"><path d="M0 150 Q90 90 150 110T300 40M60 0L110 200" fill="none" stroke="#fff" stroke-width="10"/>${rline}<circle cx="150" cy="100" r="7" fill="#1a73e8"/>${list.map((r, i) => r.pin ? `<g transform="translate(${xy(r.pin)})"><circle r="12" fill="${toneOf(r)}"/><text y="4" text-anchor="middle" fill="#fff" font-size="${isVO(r) ? 10 : 12}">${glyphOf(r, i)}</text></g>` : "").join("")}<text x="6" y="194" font-size="10">${note}</text></svg>`;
+      if (CONFIG.MAPS_KEY) ready.then(() => { if (gmDone) return; gmDone = true; pane.innerHTML = ""; map = null; draw(); });
     } };
+    MapView.last = api;
+    el._api = api;                             // handy for tests and debugging
+    return api;
   };
 })();
 ````
@@ -1085,7 +1138,7 @@ const shrink = f => new Promise(res => {
 function PhoneApp(root, role) {
   const S = Store.make(role);                      // this phone's own session
   const map = MapView();
-  let screen = "home", id = null, sheet = false, mark = "";
+  let screen = "home", id = null, sheet = false, mark = "", navTarget = null;
   let admitName = "", admitVo = "", err = "", photo = "";
   let cov = null;                                 // F13 coverage, loaded on demand
   let loginCode = role === "CDO" ? "00000101" : "00000201", loginPin = "1234";
@@ -1109,6 +1162,54 @@ function PhoneApp(root, role) {
       `&destination=${pts[pts.length - 1]}&waypoints=${encodeURIComponent(pts.slice(0, -1).slice(0, 9).join("|"))}&travelmode=two-wheeler`;
     return { stops, noPin: undone.length - stops.length, km: km.toFixed(1), min: Math.round(km / 0.35) + stops.length * 4, href };
   };
+
+  // In-app direction: compass bearing and a bike estimate (~350 m/min) so the
+  // navigate screen can guide without leaving the app. The external Google
+  // Maps link stays as the turn-by-turn fallback.
+  const bearing = (a, b) => {
+    const dLng = (b.lng - a.lng) * Math.PI / 180, lat1 = a.lat * Math.PI / 180, lat2 = b.lat * Math.PI / 180;
+    const y = Math.sin(dLng) * Math.cos(lat2), x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+    const deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(deg / 45) % 8];
+  };
+  const eta = m => Math.max(1, Math.round(m / 350));       // ~21 km/h by bike
+  const dirHref = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=two-wheeler`;
+
+  // The path drawn on the map while the navigate screen is open.
+  const navPath = () => {
+    if (screen !== "navigate") return null;
+    const from = S.me || S.HOME;
+    const dests = navTarget ? [S.find(navTarget)?.pin].filter(Boolean)
+      : S.visits().filter(r => !r.done && r.pin).map(r => r.pin);
+    return dests.length ? [from, ...dests] : null;
+  };
+
+  function navigateScreen() {
+    const from = S.me || S.HOME;
+    if (navTarget) {                            // one stop
+      const r = S.find(navTarget), p = r && r.pin;
+      if (!r || !p) return `<div class="pad"><p class="dim">This stop has no pin yet — save a location first.</p><button class="btn" data-a="back">Back</button></div>`;
+      const m = S.meters(from, p);
+      return `<div class="slot"></div><div class="pad"><h2>${esc(r.name)}</h2><small>${esc(r.type)} · ${esc(r.note)}</small>
+      <div class="navbox"><b>Head ${bearing(from, p)}</b><small>${m} m · about ${eta(m)} min by bike</small></div>
+      <p>${p.landmark ? "Near " + esc(p.landmark) : ""}<br><em class="tag">${esc(p.status)}</em></p>
+      <a class="btn pri" target="_blank" rel="noopener" href="${dirHref(from, p)}">Open in Google Maps</a>
+      <button class="btn" data-a="back">Back</button></div>`;
+    }
+    const rt = routeInfo();                      // the whole day
+    if (!rt) return `<div class="pad"><p class="dim">Not enough pinned stops for a route.</p><button class="btn" data-a="back">Back</button></div>`;
+    let cur = from;
+    const legs = rt.stops.map((r, i) => {
+      const d = S.meters(cur, r.pin), dir = bearing(cur, r.pin);
+      cur = r.pin;
+      return `<div class="mini"><span>${i + 1}. ${esc(r.name)}</span><small>${dir} · ${d} m</small></div>`;
+    }).join("");
+    return `<div class="slot"></div><div class="pad"><h2>Today's route</h2><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small>
+    <div class="navbox"><b>Start: head ${bearing(from, rt.stops[0].pin)}</b><small>first stop ${S.meters(from, rt.stops[0].pin)} m away</small></div>
+    ${legs}
+    <a class="btn pri" target="_blank" rel="noopener" href="${rt.href}">Open in Google Maps</a>
+    <button class="btn" data-a="back">Back to list</button></div>`;
+  }
 
   const home = () => {
     const st = S.staff;
@@ -1134,7 +1235,7 @@ function PhoneApp(root, role) {
       ? `<button class="stat" data-a="coverage" title="Coverage, gaps and overdue areas"><b>${st.pinned_pct}%</b>Branch pinned</button>`
       : `<div class="stat"><b>${st.pinned_pct}%</b>Branch pinned</div>`;
     const rt = routeInfo();
-    const routeCard = rt ? `<div class="route"><span><b>Today's route</b><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small></span><a class="btn pri" href="${rt.href}" target="_blank" rel="noopener">Open in Google Maps</a></div>` : "";
+    const routeCard = rt ? `<div class="route"><span><b>Today's route</b><small>${rt.stops.length} stops · ${rt.km} km · about ${rt.min} min${rt.noPin ? ` · ${rt.noPin} without a pin` : ""}</small></span><button class="btn pri" data-a="route">Start route</button></div>` : "";
     return `<div class="slot"></div>${banner}<div class="stats"><div class="stat"><b>${st.visits_left}</b>Visits left</div><div class="stat"><b>${st.no_pin}</b>No pin</div>${stat3}</div>${routeCard}${flags}<div class="pad"><button class="btn pri" data-a="admit">＋ New admission</button></div>${rows.map(card).join("")}<div class="pad"><button class="btn" data-a="reset">Reset sample data</button><button class="btn" data-a="logout">Log out</button></div>`;
   }
 
@@ -1195,7 +1296,7 @@ function PhoneApp(root, role) {
     const adm = r.admitted ? `<small>Admitted ${esc(r.admitted)}</small>` : "";
     const pic = p && p.photo ? `<img class="thumb big" src="${p.photo}" alt="House photo">` : "";
     return `<div class="slot"></div><div class="pad"><h2>${esc(r.name)}</h2><small>${esc(r.type)} · ${esc(r.note)}</small><p>${p ? `<em class="tag">${esc(p.status)}</em> ${p.landmark ? "Near " + esc(p.landmark) : ""}` : "No location saved yet"}</p>${vo}${adm}${pic}${hint}
-    ${p ? `<a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=two-wheeler">Navigate</a>` : ""}
+    ${p ? `<button class="btn pri" data-a="navigate">Navigate</button><a class="btn ghost" target="_blank" rel="noopener" href="${dirHref(S.me || S.HOME, p)}">Open in Google Maps instead</a>` : ""}
     <button class="btn ${p ? "" : "pri"}" data-a="capture">${p ? "Pin is wrong" : "Save location here"}</button>
     <button class="btn" data-a="visit" ${r.done ? "disabled" : ""}>${r.done ? "Visit saved" : r.type === "Collection" ? "Collection saved" : "Visit done"}</button></div>`;
   }
@@ -1213,19 +1314,25 @@ function PhoneApp(root, role) {
     const gated = S.status === "login" || S.status === "loading" || S.status === "error";
     bar.innerHTML = (screen === "home" || gated)
       ? `<h1>${USERS[role][0]}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}<i>${role === "CDO" ? 2 : 1}</i></span><b style="color:#e91e78">⋮</b>`
-      : `<button data-a="back" aria-label="Back">‹</button><h1>${screen === "list" ? "Field Map" : screen === "admit" ? "New admission" : screen === "coverage" ? "Coverage" : screen === "client" && S.find(id)?.type === "VO meeting" ? "VO Profile" : "Client"}</h1>`;
+      : `<button data-a="back" aria-label="Back">‹</button><h1>${screen === "list" ? "Field Map" : screen === "navigate" ? "Navigate" : screen === "admit" ? "New admission" : screen === "coverage" ? "Coverage" : screen === "client" && S.find(id)?.type === "VO meeting" ? "VO Profile" : "Client"}</h1>`;
     const top = body.scrollTop;
     const typed = document.activeElement?.id === "admitName" ? document.activeElement.selectionStart : null;
     let html;
     if (S.status === "login") html = loginScreen();
     else if (S.status === "loading") html = loadingScreen();
     else if (S.status === "error") html = errorScreen();
-    else html = (screen === "home" ? home() : screen === "list" ? list() : screen === "admit" ? admitScreen() : screen === "coverage" ? coverageScreen() : client()) + (sheet ? capture() : "");
+    else html = (screen === "home" ? home() : screen === "list" ? list() : screen === "navigate" ? navigateScreen() : screen === "admit" ? admitScreen() : screen === "coverage" ? coverageScreen() : client()) + (sheet ? capture() : "");
     body.innerHTML = html;
     body.scrollTop = top;
     if (typed !== null) { const i = body.querySelector("#admitName"); if (i) { i.focus(); i.setSelectionRange(typed, typed); } }
     const slot = body.querySelector(".slot");
-    if (slot) { slot.replaceWith(map.el); map.update(screen === "list" ? S.visits() : [S.find(id)].filter(Boolean)); }
+    if (slot) {
+      slot.replaceWith(map.el);
+      const rows = screen === "list" ? S.visits()
+        : screen === "navigate" ? (navTarget ? [S.find(navTarget)].filter(Boolean) : S.visits())
+        : [S.find(id)].filter(Boolean);
+      map.update(rows, { route: navPath() });
+    }
   }
 
   root.addEventListener("click", e => {
@@ -1241,9 +1348,12 @@ function PhoneApp(root, role) {
     if (a === "retry") { S.boot(); render(); return; }
     if (a === "map") screen = "list";
     if (a === "open") { screen = "client"; id = n; body.scrollTop = 0; }
+    if (a === "navigate") { navTarget = id; screen = "navigate"; body.scrollTop = 0; }
+    if (a === "route") { navTarget = null; screen = "navigate"; body.scrollTop = 0; }
     if (a === "back") {
       if (sheet) { sheet = false; photo = ""; }
       else if (screen === "admit" || screen === "coverage") screen = "list";
+      else if (screen === "navigate") screen = navTarget ? "client" : "list";
       else screen = screen === "client" ? "list" : "home";
     }
     if (a === "coverage") { screen = "coverage"; cov = null; body.scrollTop = 0; loadCoverage(); }

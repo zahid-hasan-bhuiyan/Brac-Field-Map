@@ -13,7 +13,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 
 ## Screens
 1. Home: as above plus a fifth tile "Field Map" with a "new" badge.
-2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
+2. Field Map: map (260px), stats (visits left, no pin, branch pinned %), BM-only review cards, visit cards (number, name, type, note, pin status, distance). Map pins: VO stops read "VO" on a purple pin (#7b1fa2), client stops keep the list number on pink (#e91e78), overdue red (#d5122b). Tapping the blue "my location" dot — or the round recenter button at the map's bottom-right — centres the map on the current position (like Google Maps). The route card's "Start route" and a client's "Navigate" open the in-app Navigate screen: the route drawn as a blue line on the map, a direction box ("Head north-east · 381 m · about 1 min by bike"), the ordered legs for the whole route, and "Open in Google Maps" kept as the turn-by-turn fallback. When the network is down a small badge sits on the map: "Offline — showing the last map area" (the service worker keeps the tiles already seen, see 04).
 3. Client: map, name, status, landmark; Navigate, Save location here / Pin is wrong, Collection saved / Visit done.
 4. Capture bottom sheet: GPS accuracy, landmark chips (Mosque, School, Pond, Bazar), Save location, Skip.
 5. Admission step and VO profile: built (Step 2).
