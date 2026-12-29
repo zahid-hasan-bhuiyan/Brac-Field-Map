@@ -1,7 +1,6 @@
-const ALL_SET = ["CDO", "BM", "BAO"];           // "Dabi All Apps" shows the three phones of the screenshot; CO has its own pill
+const ALL_SET = ["CDO", "BM"];                   // "Dabi All Apps" shows the two working phones
 const sessions = {};
 const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); sessions[role] = PhoneApp(el, role); return el; });
-["BAO", "CO"].forEach(v => { const el = document.getElementById(v); StaticApp(el, STATIC[v]); phones.push(el); });
 const webEl = document.getElementById("WEB");
 if (webEl) WebApp(webEl);                          // DCS Web (AM/RM) management view
 const buttons = document.querySelectorAll("[data-view]");
@@ -20,15 +19,11 @@ function topNote(m) {
 }
 document.querySelector(".top").addEventListener("click", e => {
   const b = e.target.closest("[data-x]"); if (!b) return;
-  const x = b.dataset.x;
-  if (x === "erp") topNote("ERP is a separate BRAC system — not part of this demo");
-  if (x === "bio") topNote("No fingerprint device in the web demo");
-  if (x === "reset") {
-    const s = sessions.CDO && sessions.CDO.status === "ready" ? sessions.CDO
-      : sessions.BM && sessions.BM.status === "ready" ? sessions.BM : null;
-    if (!s) topNote("Log in on a phone first, then reset");
-    else s.reset().then(m => topNote(m));
-  }
+  if (b.dataset.x !== "reset") return;
+  const s = sessions.CDO && sessions.CDO.status === "ready" ? sessions.CDO
+    : sessions.BM && sessions.BM.status === "ready" ? sessions.BM : null;
+  if (!s) topNote("Log in on a phone first, then reset");
+  else s.reset().then(m => topNote(m));
 });
 // Real GPS when the browser allows it. A demo position is used only when
 // CONFIG.DEMO_GPS is on, so production never saves a fake location.

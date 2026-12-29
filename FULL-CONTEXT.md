@@ -46,7 +46,7 @@ Status: Done = in code/, Partial, To do.
 ## Functional
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO, BM, BAO and CO shells, full pill row; icons/illustration approximated) |
+| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO and BM phones side by side; top bar simplified to Dabi All Apps / DCS Web / Reset sample data on the owner's decision; icons/illustration approximated) |
 | F2 | "Field Map" tile on CDO and BM dashboard | Owner | Done |
 | F3 | Real Google map with client and VO pins and my location | Owner | Partial (code ready, not tested with a real key; sketch without key) |
 | F4 | Save a client's location with one tap at the house | Proposed (from Owner's auto-pin) | Done |
@@ -80,6 +80,8 @@ Dark page. Top left pills: "Dabi All Apps" (active), "CDO App", "BM App", "BAO A
 2. "BM App (BMSM)" with "1 new"; title "BMSM Test"; bell badge 1; "00000201 - Test BM".
 3. "BAO App"; title "BMSM Test"; "00000301 - Test BAO"; only a DCS tile; footer: "BMSM Test Version 2.2.1 / A Product for BRAC Microfinance. / Powered by SyncBridge © Q-Soft 2015,2016. / All Rights Reserved."
 
+Our build (owner decision, 2026-12-29): the top bar keeps only three buttons — "Dabi All Apps" (the CDO and BM phones; it is also the way back from the DCS Web panel), "DCS Web (AM/RM)" and "Reset sample data" (filled pink). The individual role pills (CDO / BM / BAO / CO), "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed, and the decorative BAO / CO phone shells with them (Field Map scope for BAO / CO stays open question 2 in 06).
+
 Each phone: pink status bar (12:00, location, wifi, signal, battery 100); light grey header with dark slab-serif title and pink icons (group in white square, hand with heart in circle, bell, vertical dots); illustration of three seated people; staff line and "0456 - Habigonj Sadar"; 2-column square tiles (Collection with taka sign, DCS globe, E-Approval receipt in filled pink circle, Field Pulse heart with pulse); "Last Download Since / 6 Days, 19 Hours, 14 Minutes"; Android nav bar (menu, home circle, back).
 
 ## Tokens (estimated by eye)
@@ -92,12 +94,12 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 4. Capture bottom sheet: GPS accuracy, landmark chips (Mosque, School, Pond, Bazar), Save location, Skip.
 5. Admission step and VO profile: built (Step 2).
 6. Login (Step 3): staff code + PIN, demo values prefilled, inline "Wrong staff code or PIN" error; loading spinner while the list downloads; "Cannot reach the server" screen with `node server/index.js` hint and Try again; offline banner on the list ("Offline — saved on this phone, will sync automatically") that disappears with a "Synced" toast; Log out button on the list.
-7. Route card (Step 4, on the Field Map list): "Today's route — N stops · X km · about Y min" with one "Open in Google Maps" multi-stop link.
+7. Route card (Step 4, on the Field Map list): "Today's route — N stops · X km · about Y min" with a "Start route" button that opens the in-app Navigate screen (road-following line, see screen 2).
 8. Coverage screen (Step 4, BM only): branch %, have-a-pin, overdue counts, "pins waiting for review", weak (overdue) areas and gaps (no pin yet) lists.
 9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with purple VO, pink client and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
 
 ## Known UI gaps
-Done in this build: full pill row (Dabi All Apps / CDO / BM / BAO / CO, DCS Web, ERP, Fingerprint, Reset biometric, Reset sample data), BAO and CO phone shells from the screenshot, the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
+Done in this build: the simplified top bar (Dabi All Apps / DCS Web (AM/RM) / Reset sample data — owner decision, see above), the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
 
 ## Behaviour
 Desktop: CDO and BM phones side by side. Under 600px: one full-screen app with role pills. Every action gives visible feedback; add toasts, empty, loading and error states.
@@ -168,7 +170,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (full pill row, BAO/CO phones, illustration, hand-heart icon, tile labels), real Google Maps on the live site (key in the Render `MAPS_KEY` env var, never in git). Remaining:** original icons/illustration (owner assets, 06 open question 6).
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (illustration, hand-heart icon, tile labels), real Google Maps on the live site (key in the Render `MAPS_KEY` env var, never in git), top bar simplified to "Dabi All Apps / DCS Web (AM/RM) / Reset sample data" with the BAO / CO shells removed (owner decision). Remaining:** original icons/illustration (owner assets, 06 open question 6).
 
 # Acceptance tests
 - CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
@@ -199,7 +201,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
 Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
-1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO, BM and BAO phones exactly like the DCS dashboard (the BAO phone is a shell with only the DCS tile, as in the screenshot); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
+1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO and BM phones side by side (the top bar has only "Dabi All Apps", "DCS Web (AM/RM)" and "Reset sample data"); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
 2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, **Start route**), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere. **Start route** draws the blue route line **along the roads** (OpenStreetMap, "3 stops · 3.1 km by road · about 7 min") with the first-stop direction and the ordered legs — directions stay inside the app ("Open in Google Maps" is only a fallback). Tap the blue dot (or the round button at the map's right) -> the map jumps back to your position.
 3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
 4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
@@ -257,7 +259,7 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 ```
 - Serves the static app from `code/` and the REST API under `/api` on the same port. SQLite file: `server/fieldmap.db` (created and seeded on first run; "Reset sample data" in the app or `POST /api/demo/reset` reseeds).
 - Login is prefilled in the demo: CDO `00000101` / `1234`, CDO 2 `00000102` / `1234`, BM `00000201` / `1234`, AM for the "DCS Web (AM/RM)" panel `00000401` / `1234`. Wrong PIN shows an inline error; the only tokenless route is `POST /api/auth/login`.
-- Top pills switch the view: "Dabi All Apps" (the three screenshot phones: CDO, BM, BAO), "CDO App", "BM App", "BAO App", "CO App" (decorative shells), "DCS Web (AM/RM)" (the management panel). The right-hand pills are demo helpers: "ERP (web)" and "Reset biometric" show a "not part of this demo" note, "Reset sample data" resets the demo through a logged-in phone, "Fingerprint device: Connected" is a static status pill.
+- Top pills switch the view: "Dabi All Apps" (the CDO and BM phones — also the way back from the DCS Web panel), "DCS Web (AM/RM)" (the management panel) and "Reset sample data" (filled pink; resets the demo through a logged-in phone session). The role pills (CDO / BM / BAO / CO), "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed on the owner's decision (2026-12-29), together with the decorative BAO / CO phone shells.
 - Two phones = the CDO and BM panels side by side (each has its own login session, token, row cache and offline queue in localStorage under `fieldmap-v2:*:<role>`).
 - Optional: paste a key in `code/js/config.js` (`CONFIG.MAPS_KEY`) for real Google Maps; without it the sketch map is used. `CONFIG.DEMO_GPS: true` fakes the GPS for the demo and must be `false` in production.
 - The app no longer runs as a pure static folder: without the server it shows "Cannot reach the server" with the run hint. (A static host can still be used for the files, but the API must be pointed at with `CONFIG.API`.)
@@ -316,6 +318,8 @@ Done:
 - **VO pin colours + offline map** (`map.js`, `sw.js`, `main.js`, `web.js`, `app.css`): VO stops are purple `#7b1fa2` with the "VO" glyph, clients pink `#e91e78`, overdue red `#d5122b` (phone list and the DCS Web coverage map). New service worker `code/sw.js` registers from `main.js`: it precaches the app shell (network first, so a deploy is picked up) and keeps every map asset already seen — the Maps script and its modules, the fonts, the tiles of the area last viewed — stale-while-revalidate, capped at 400 entries; with no network the app still opens and the map shows the last area with an "Offline — showing the last map area" badge (hidden again when online). Data offline is unchanged (store.js queue). Selftest gained a `GET /sw.js` check → **70/70**. Browser-tested: SW registered and controlling the page (shell 10 / assets 16 entries incl. `maps.googleapis.com`, `maps.gstatic.com`, fonts, tiles), pin colours `#7b1fa2` / `#e91e78`, forced offline → badge visible, online → hidden, console clean.
 
 - **In-app direction + map recenter** (`map.js`, `phone.js`, `app.css`): tapping the blue "me" dot or the new round recenter button (map bottom-right) centres the map on the current position. "Navigate" on a client profile and the route card's "Start route" open an in-app Navigate screen — the route drawn as a blue line **along real roads** (geometry fetched from OSRM / OpenStreetMap: free, no key, no billing; cached per path so the poll never refetches), a direction box with the compass bearing, by-road distance and duration ("Head west · 967 m by road · about 2 min · route along roads (OpenStreetMap)"), the ordered legs with per-leg bearings for the whole day, and "Open in Google Maps" kept as the turn-by-turn fallback. When OSRM is unreachable (offline, quota) the screen says "road route not available — straight line" and draws the straight line instead. Browser-tested: recenter button and blue-dot tap both return the centre (24.394/91.435 → 24.374/91.415), road route 90 geometry points / 3.1 km by road for the day and 29 points / 967 m for one client, blocked-OSRM fallback to the straight line with the note, navigate back-chain (list → route → list, client → navigate → client → list), console clean.
+
+- **Top bar simplified** (owner decision, 2026-12-29): only "Dabi All Apps" (CDO + BM phones; also the way back from DCS Web), "DCS Web (AM/RM)" and "Reset sample data" remain. Removed: the CDO / BM / BAO / CO role pills, "ERP (web)", the Fingerprint status pill, "Reset biometric", and with them the decorative `StaticApp` BAO / CO phones (`STATIC`, `StaticApp`, the `#BAO` / `#CO` divs and their CSS). `ALL_SET` is now `["CDO", "BM"]`; Field Map scope for BAO / CO stays open question 2 in 06. Browser-tested on a fresh tab: three pills only, ALL = CDO + BM, DCS Web switch and back, CDO login → Field Map list (3 stats / 6 cards / route card), BM home, top-bar reset ("Sample data reset"), no leftover `StaticApp` / `STATIC` globals, console clean.
 
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
@@ -387,7 +391,7 @@ Demo logins: CDO `00000101` / BM `00000201` / AM for the DCS Web panel `00000401
 | Optional landmark and house photo (shrunk to 640 px JPEG) | Live | F17 |
 | CDO's pin appears on the BM phone within 10 s (two phones, one browser) | Live | F14 |
 
-Deliberately not in the demo yet: Field Map inside the BAO / CO apps (the phone shells are shown, the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, route optimisation with real roads, original icons and illustration from the DCS app. (The live demo already renders real Google Maps; the key is kept server-side as an environment variable.)
+Deliberately not in the demo yet: Field Map inside the BAO / CO apps (their shells were removed from the top bar on the owner's decision, 2026-12-29; the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, original icons and illustration from the DCS app. (The live demo already renders real Google Maps; the key is kept server-side as an environment variable.)
 
 ## 4. How it works (business rules)
 1. **Capture only on a tap.** Accuracy 30 m or better -> "unconfirmed"; worse -> "approximate" and the capture is asked for again on the next visit.
@@ -498,11 +502,11 @@ The demo runs today with zero running cost (Render free plan, sketch map). Every
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css"></head><body>
 <nav class="top"><span class="grp">
-<button class="brand" data-view="ALL">Dabi All Apps</button><button data-view="CDO">CDO App</button><button data-view="BM">BM App</button><button data-view="BAO">BAO App</button><button data-view="CO">CO App</button>
+<button class="brand" data-view="ALL">Dabi All Apps</button>
 </span><span class="grp">
-<button data-view="WEB">DCS Web (AM/RM)</button><button data-x="erp">ERP (web)</button><span class="fp">Fingerprint device: Connected</span><button class="rose" data-x="bio">Reset biometric</button><button class="fill" data-x="reset">Reset sample data</button>
+<button data-view="WEB">DCS Web (AM/RM)</button><button class="fill" data-x="reset">Reset sample data</button>
 </span></nav>
-<main class="stage"><div id="CDO"></div><div id="BM"></div><div id="BAO"></div><div id="CO"></div><div id="WEB" hidden></div></main>
+<main class="stage"><div id="CDO"></div><div id="BM"></div><div id="WEB" hidden></div></main>
 <footer class="credit">© 2026 BRAC Microfinance. All rights reserved.</footer>
 <script src="js/config.js"></script><script src="js/store.js"></script><script src="js/map.js"></script><script src="js/phone.js"></script><script src="js/web.js"></script><script src="js/main.js"></script>
 </body></html>
@@ -517,8 +521,6 @@ body{background:#141216;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .top button{border:1px solid #e91e78;background:#fff;color:#e91e78;border-radius:20px;padding:5px 14px;font:inherit;cursor:pointer}
 .top .on{background:#e91e78;color:#fff}
-.top .fp{border:1px solid #35b46b;background:#e9f9f0;color:#187a45;border-radius:20px;padding:5px 14px;font-size:12px;white-space:nowrap}
-.top .rose{border-color:#d5122b;color:#d5122b}
 .top .fill{background:#e91e78;color:#fff}
 .topmsg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fff;color:#e91e78;border:1px solid #e91e78;border-radius:20px;padding:7px 18px;font-size:13px;z-index:60;box-shadow:0 6px 20px #0007}
 .credit{color:#e91e78;text-align:center;font-size:12px;padding:4px 0 16px}
@@ -561,7 +563,6 @@ progress{width:100%;accent-color:#e91e78}
 .hico{background:#fff;border:1px solid #cfc8c9;border-radius:6px;padding:3px;display:inline-flex}
 .hico.round{border-radius:50%;padding:4px}
 .ill{width:140px;height:86px;display:block;margin:0 auto}
-.ver{background:#fde3ef;color:#c2185b;text-align:center;font-size:11px;line-height:1.6;padding:12px 10px;margin-top:18px}
 .ver b{color:#e91e78}
 .bell{position:relative;display:inline-flex}
 .bell i{position:absolute;top:-5px;right:-7px;background:#d5122b;color:#fff;border-radius:8px;font-size:9px;font-style:normal;padding:0 4px;line-height:1.4}
@@ -606,7 +607,7 @@ h3{font-size:13px;font-weight:600;margin-top:14px}
 .covtable{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e6dfe1;font-size:13px}
 .covtable th,.covtable td{text-align:left;padding:8px 10px;border-bottom:1px solid #efe8ea}
 .covtable th{background:#f0ecec;font-size:11px;color:#6d6468;font-weight:600}
-@media(max-width:600px){body{background:#fbfafa}.label,.status,.nav{display:none}.top{padding:6px 8px;gap:6px}.top button,.top .fp{padding:4px 10px;font-size:12px}.stage{padding:0}.phone{width:100vw;height:calc(100dvh - 54px);border:0;border-radius:0}#WEB{border-radius:0;border:0;min-height:calc(100dvh - 54px)}.wstats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){body{background:#fbfafa}.label,.status,.nav{display:none}.top{padding:6px 8px;gap:6px}.top button{padding:4px 10px;font-size:12px}.stage{padding:0}.phone{width:100vw;height:calc(100dvh - 54px);border:0;border-radius:0}#WEB{border-radius:0;border:0;min-height:calc(100dvh - 54px)}.wstats{grid-template-columns:repeat(2,1fr)}}
 ````
 
 ## code/js/config.js
@@ -1109,14 +1110,6 @@ const ILLU = `<svg class="ill" viewBox="0 0 140 86" aria-hidden="true">
 <path d="M89 60q10-16 8-34" stroke="#5d5d6b" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="97" cy="20" r="7.5" fill="#f6c93f"/>
 </svg>`;
 const USERS = { CDO: ["BMFPO Test", "00000101 - Test CDO", "CDO App (BMFPO)", "2 new"], BM: ["BMSM Test", "00000201 - Test BM", "BM App (BMSM)", "1 new"] };
-// BAO and CO are decorative phones copied from the reference screenshot; the
-// scope of Field Map for them is still an open question (06, question 2).
-const STATIC = {
-  BAO: { label: "BAO App", title: "BMSM Test", who: "00000301 - Test BAO", tiles: [["globe", "DCS"]],
-    footer: `<b>BMSM Test Version 2.2.1</b><br>A Product for BRAC Microfinance.<br>Powered by SyncBridge &copy; Q-Soft 2015,2016.<br>All Rights Reserved.` },
-  CO: { label: "CO App", title: "BMFPO Test", who: "00000501 - Test CO",
-    tiles: [["taka", "Collection"], ["globe", "DCS"], ["doc", "E-Approval"], ["pulse", "Field Pulse"]] },
-};
 // Everything shown in the UI goes through esc() before it enters innerHTML.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // House photo: shrink to 640 px JPEG so it fits in localStorage (F17).
@@ -1459,21 +1452,6 @@ function PhoneApp(root, role) {
   S.boot();
   return S;                                  // main.js holds the sessions (top-bar reset)
 }
-
-// Decorative BAO / CO phones: same shell as the screenshot, no Field Map
-// session behind them. Tiles give feedback but open nothing in this demo.
-function StaticApp(root, cfg) {
-  root.innerHTML = `<div class="label">${esc(cfg.label)}</div><div class="phone"><div class="status"><span>12:00</span><span>▾ ◢ 100</span></div>
-  <div class="bar"><h1>${esc(cfg.title)}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}</span><b style="color:#e91e78">⋮</b></div>
-  <div class="body"><div class="center pad">${ILLU}<p>${esc(cfg.who)}<br>0456 - Habigonj Sadar</p>
-  <div class="tiles">${cfg.tiles.map(([i, t]) => `<button class="tile" data-x="na" data-v="${esc(t)}"><i>${svg(ICON[i])}</i>${t}</button>`).join("")}</div>
-  <p>Last Download Since<br>6 Days, 19 Hours, 14 Minutes</p>${cfg.footer ? `<div class="ver">${cfg.footer}</div>` : ""}</div></div>
-  <div class="nav"><button>≡</button><button>○</button><button>‹</button></div></div>`;
-  root.addEventListener("click", e => {
-    const t = e.target.closest('[data-x="na"]');
-    if (t) topNote(`${t.dataset.v} is not part of this web demo`);
-  });
-}
 ````
 
 ## code/js/web.js
@@ -1588,10 +1566,9 @@ function WebApp(root) {
 
 ## code/js/main.js
 ````
-const ALL_SET = ["CDO", "BM", "BAO"];           // "Dabi All Apps" shows the three phones of the screenshot; CO has its own pill
+const ALL_SET = ["CDO", "BM"];                   // "Dabi All Apps" shows the two working phones
 const sessions = {};
 const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); sessions[role] = PhoneApp(el, role); return el; });
-["BAO", "CO"].forEach(v => { const el = document.getElementById(v); StaticApp(el, STATIC[v]); phones.push(el); });
 const webEl = document.getElementById("WEB");
 if (webEl) WebApp(webEl);                          // DCS Web (AM/RM) management view
 const buttons = document.querySelectorAll("[data-view]");
@@ -1610,15 +1587,11 @@ function topNote(m) {
 }
 document.querySelector(".top").addEventListener("click", e => {
   const b = e.target.closest("[data-x]"); if (!b) return;
-  const x = b.dataset.x;
-  if (x === "erp") topNote("ERP is a separate BRAC system — not part of this demo");
-  if (x === "bio") topNote("No fingerprint device in the web demo");
-  if (x === "reset") {
-    const s = sessions.CDO && sessions.CDO.status === "ready" ? sessions.CDO
-      : sessions.BM && sessions.BM.status === "ready" ? sessions.BM : null;
-    if (!s) topNote("Log in on a phone first, then reset");
-    else s.reset().then(m => topNote(m));
-  }
+  if (b.dataset.x !== "reset") return;
+  const s = sessions.CDO && sessions.CDO.status === "ready" ? sessions.CDO
+    : sessions.BM && sessions.BM.status === "ready" ? sessions.BM : null;
+  if (!s) topNote("Log in on a phone first, then reset");
+  else s.reset().then(m => topNote(m));
 });
 // Real GPS when the browser allows it. A demo position is used only when
 // CONFIG.DEMO_GPS is on, so production never saves a fake location.

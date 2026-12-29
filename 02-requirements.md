@@ -4,7 +4,7 @@ Status: Done = in code/, Partial, To do.
 ## Functional
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO, BM, BAO and CO shells, full pill row; icons/illustration approximated) |
+| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO and BM phones side by side; top bar simplified to Dabi All Apps / DCS Web / Reset sample data on the owner's decision; icons/illustration approximated) |
 | F2 | "Field Map" tile on CDO and BM dashboard | Owner | Done |
 | F3 | Real Google map with client and VO pins and my location | Owner | Partial (code ready, not tested with a real key; sketch without key) |
 | F4 | Save a client's location with one tap at the house | Proposed (from Owner's auto-pin) | Done |

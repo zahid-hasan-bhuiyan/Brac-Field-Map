@@ -18,14 +18,6 @@ const ILLU = `<svg class="ill" viewBox="0 0 140 86" aria-hidden="true">
 <path d="M89 60q10-16 8-34" stroke="#5d5d6b" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="97" cy="20" r="7.5" fill="#f6c93f"/>
 </svg>`;
 const USERS = { CDO: ["BMFPO Test", "00000101 - Test CDO", "CDO App (BMFPO)", "2 new"], BM: ["BMSM Test", "00000201 - Test BM", "BM App (BMSM)", "1 new"] };
-// BAO and CO are decorative phones copied from the reference screenshot; the
-// scope of Field Map for them is still an open question (06, question 2).
-const STATIC = {
-  BAO: { label: "BAO App", title: "BMSM Test", who: "00000301 - Test BAO", tiles: [["globe", "DCS"]],
-    footer: `<b>BMSM Test Version 2.2.1</b><br>A Product for BRAC Microfinance.<br>Powered by SyncBridge &copy; Q-Soft 2015,2016.<br>All Rights Reserved.` },
-  CO: { label: "CO App", title: "BMFPO Test", who: "00000501 - Test CO",
-    tiles: [["taka", "Collection"], ["globe", "DCS"], ["doc", "E-Approval"], ["pulse", "Field Pulse"]] },
-};
 // Everything shown in the UI goes through esc() before it enters innerHTML.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // House photo: shrink to 640 px JPEG so it fits in localStorage (F17).
@@ -367,19 +359,4 @@ function PhoneApp(root, role) {
   render();
   S.boot();
   return S;                                  // main.js holds the sessions (top-bar reset)
-}
-
-// Decorative BAO / CO phones: same shell as the screenshot, no Field Map
-// session behind them. Tiles give feedback but open nothing in this demo.
-function StaticApp(root, cfg) {
-  root.innerHTML = `<div class="label">${esc(cfg.label)}</div><div class="phone"><div class="status"><span>12:00</span><span>▾ ◢ 100</span></div>
-  <div class="bar"><h1>${esc(cfg.title)}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}</span><b style="color:#e91e78">⋮</b></div>
-  <div class="body"><div class="center pad">${ILLU}<p>${esc(cfg.who)}<br>0456 - Habigonj Sadar</p>
-  <div class="tiles">${cfg.tiles.map(([i, t]) => `<button class="tile" data-x="na" data-v="${esc(t)}"><i>${svg(ICON[i])}</i>${t}</button>`).join("")}</div>
-  <p>Last Download Since<br>6 Days, 19 Hours, 14 Minutes</p>${cfg.footer ? `<div class="ver">${cfg.footer}</div>` : ""}</div></div>
-  <div class="nav"><button>≡</button><button>○</button><button>‹</button></div></div>`;
-  root.addEventListener("click", e => {
-    const t = e.target.closest('[data-x="na"]');
-    if (t) topNote(`${t.dataset.v} is not part of this web demo`);
-  });
 }

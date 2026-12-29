@@ -37,7 +37,7 @@ Demo logins: CDO `00000101` / BM `00000201` / AM for the DCS Web panel `00000401
 | Optional landmark and house photo (shrunk to 640 px JPEG) | Live | F17 |
 | CDO's pin appears on the BM phone within 10 s (two phones, one browser) | Live | F14 |
 
-Deliberately not in the demo yet: Field Map inside the BAO / CO apps (the phone shells are shown, the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, route optimisation with real roads, original icons and illustration from the DCS app. (The live demo already renders real Google Maps; the key is kept server-side as an environment variable.)
+Deliberately not in the demo yet: Field Map inside the BAO / CO apps (their shells were removed from the top bar on the owner's decision, 2026-12-29; the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, original icons and illustration from the DCS app. (The live demo already renders real Google Maps; the key is kept server-side as an environment variable.)
 
 ## 4. How it works (business rules)
 1. **Capture only on a tap.** Accuracy 30 m or better -> "unconfirmed"; worse -> "approximate" and the capture is asked for again on the next visit.
