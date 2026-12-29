@@ -4,7 +4,7 @@ Status: Done = in code/, Partial, To do.
 ## Functional
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| F1 | Web view copying the existing dashboard for each role | Owner | Partial (CDO, BM; no BAO; icons approximate) |
+| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO, BM, BAO and CO shells, full pill row; icons/illustration approximated) |
 | F2 | "Field Map" tile on CDO and BM dashboard | Owner | Done |
 | F3 | Real Google map with client and VO pins and my location | Owner | Partial (code ready, not tested with a real key; sketch without key) |
 | F4 | Save a client's location with one tap at the house | Proposed (from Owner's auto-pin) | Done |

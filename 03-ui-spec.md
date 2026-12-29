@@ -23,7 +23,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
 
 ## Known UI gaps
-Illustration and icons are simpler than the original; hand-heart icon, bell badges, BAO app and extra top pills are missing. Ask the owner for original assets.
+Done in this build: full pill row (Dabi All Apps / CDO / BM / BAO / CO, DCS Web, ERP, Fingerprint, Reset biometric, Reset sample data), BAO and CO phone shells from the screenshot, the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
 
 ## Behaviour
 Desktop: CDO and BM phones side by side. Under 600px: one full-screen app with role pills. Every action gives visible feedback; add toasts, empty, loading and error states.

@@ -6,9 +6,26 @@ const ICON = {
   pulse: "M20 8c0-6-8-5-8 0 0-5-8-6-8 0 0 5 8 11 8 11s8-6 8-11M5 11h4l2-3 2 6 2-3h4",
   pin: "M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 7a2 2 0 1 0 0 4a2 2 0 0 0 0-4",
   bell: "M6 17v-6a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",
-  people: "M9 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M3 20q0-6 6-6t6 6M16 6a3 3 0 0 1 0 6M18 15q3 1 3 5"
+  people: "M9 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M3 20q0-6 6-6t6 6M16 6a3 3 0 0 1 0 6M18 15q3 1 3 5",
+  hand: "M12 9.2c-1.1-1.2-4.2-2.4-4.2-4.5 0-2.4 3.1-3.1 4.2-.9 1.1-2.2 4.2-1.5 4.2.9 0 2.1-3.1 3.3-4.2 4.5zM4.5 14.6q0-2.6 2.6-2.6h3.1l2.4 1.8h3.4q3 0 3 3v1.6q0 3-3 3h-9q-3 0-3-3z"
 };
+// Approximation of the DCS illustration (three seated people, the middle one
+// raising a hand). The original artwork is an owner asset (06 open question 6).
+const ILLU = `<svg class="ill" viewBox="0 0 140 86" aria-hidden="true">
+<rect x="31" y="34" width="8" height="22" rx="3" fill="#f2cfa8"/><path d="M14 84q0-30 21-30t21 30z" fill="#4c4c59"/><circle cx="35" cy="26" r="11" fill="#f2cfa8"/><path d="M35 56l5 7-5 13-5-13z" fill="#3f6fa8"/>
+<rect x="110" y="38" width="8" height="20" rx="3" fill="#f6c93f"/><path d="M90 84q0-28 21-28t21 28z" fill="#4c4c59"/><circle cx="114" cy="30" r="11" fill="#f6c93f"/><path d="M114 58l5 7-5 13-5-13z" fill="#3f6fa8"/>
+<rect x="66" y="30" width="8" height="20" rx="3" fill="#f6c93f"/><path d="M48 84q0-36 22-36t22 36z" fill="#5d5d6b"/><circle cx="70" cy="22" r="12" fill="#f6c93f"/><path d="M70 50l6 8-6 15-6-15z" fill="#9a9aa6"/>
+<path d="M89 60q10-16 8-34" stroke="#5d5d6b" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="97" cy="20" r="7.5" fill="#f6c93f"/>
+</svg>`;
 const USERS = { CDO: ["BMFPO Test", "00000101 - Test CDO", "CDO App (BMFPO)", "2 new"], BM: ["BMSM Test", "00000201 - Test BM", "BM App (BMSM)", "1 new"] };
+// BAO and CO are decorative phones copied from the reference screenshot; the
+// scope of Field Map for them is still an open question (06, question 2).
+const STATIC = {
+  BAO: { label: "BAO App", title: "BMSM Test", who: "00000301 - Test BAO", tiles: [["globe", "DCS"]],
+    footer: `<b>BMSM Test Version 2.2.1</b><br>A Product for BRAC Microfinance.<br>Powered by SyncBridge &copy; Q-Soft 2015,2016.<br>All Rights Reserved.` },
+  CO: { label: "CO App", title: "BMFPO Test", who: "00000501 - Test CO",
+    tiles: [["taka", "Collection"], ["globe", "DCS"], ["doc", "E-Approval"], ["pulse", "Field Pulse"]] },
+};
 // Everything shown in the UI goes through esc() before it enters innerHTML.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // House photo: shrink to 640 px JPEG so it fits in localStorage (F17).
@@ -62,7 +79,7 @@ function PhoneApp(root, role) {
     const st = S.staff;
     const who = st ? `${esc(st.staff_code)} - ${esc(st.name)}` : USERS[role][1];
     const br = st && st.branch ? `${esc(st.branch.code)} - ${esc(st.branch.name)}` : "0456 - Habigonj Sadar";
-    return `<div class="center pad">${svg(ICON.people).replace('class="ic"', 'class="ic" style="width:72px;height:72px"')}<p>${who}<br>${br}</p>
+    return `<div class="center pad">${ILLU}<p>${who}<br>${br}</p>
     <div class="tiles">${[["taka", "Collection"], ["globe", "DCS"], ["doc", "E-Approval"], ["pulse", "Field Pulse"], ["pin", "Field Map"]].map(([i, t]) =>
       `<button class="tile" ${i === "pin" ? 'data-a="map"' : ""}><i>${svg(ICON[i])}</i>${t}${i === "pin" ? '<span class="badge">new</span>' : ""}</button>`).join("")}</div>
     <p>Last Download Since<br>6 Days, 19 Hours, 14 Minutes</p></div>`;
@@ -160,7 +177,7 @@ function PhoneApp(root, role) {
   function render() {
     const gated = S.status === "login" || S.status === "loading" || S.status === "error";
     bar.innerHTML = (screen === "home" || gated)
-      ? `<h1>${USERS[role][0]}</h1><span class="hico">${svg(ICON.people)}</span>${svg(ICON.pulse)}<span class="bell">${svg(ICON.bell)}<i>${role === "CDO" ? 2 : 1}</i></span><b style="color:#e91e78">⋮</b>`
+      ? `<h1>${USERS[role][0]}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}<i>${role === "CDO" ? 2 : 1}</i></span><b style="color:#e91e78">⋮</b>`
       : `<button data-a="back" aria-label="Back">‹</button><h1>${screen === "list" ? "Field Map" : screen === "admit" ? "New admission" : screen === "coverage" ? "Coverage" : screen === "client" && S.find(id)?.type === "VO meeting" ? "VO Profile" : "Client"}</h1>`;
     const top = body.scrollTop;
     const typed = document.activeElement?.id === "admitName" ? document.activeElement.selectionStart : null;
@@ -250,4 +267,20 @@ function PhoneApp(root, role) {
   S.note(toast);
   render();
   S.boot();
+  return S;                                  // main.js holds the sessions (top-bar reset)
+}
+
+// Decorative BAO / CO phones: same shell as the screenshot, no Field Map
+// session behind them. Tiles give feedback but open nothing in this demo.
+function StaticApp(root, cfg) {
+  root.innerHTML = `<div class="label">${esc(cfg.label)}</div><div class="phone"><div class="status"><span>12:00</span><span>▾ ◢ 100</span></div>
+  <div class="bar"><h1>${esc(cfg.title)}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}</span><b style="color:#e91e78">⋮</b></div>
+  <div class="body"><div class="center pad">${ILLU}<p>${esc(cfg.who)}<br>0456 - Habigonj Sadar</p>
+  <div class="tiles">${cfg.tiles.map(([i, t]) => `<button class="tile" data-x="na" data-v="${esc(t)}"><i>${svg(ICON[i])}</i>${t}</button>`).join("")}</div>
+  <p>Last Download Since<br>6 Days, 19 Hours, 14 Minutes</p>${cfg.footer ? `<div class="ver">${cfg.footer}</div>` : ""}</div></div>
+  <div class="nav"><button>≡</button><button>○</button><button>‹</button></div></div>`;
+  root.addEventListener("click", e => {
+    const t = e.target.closest('[data-x="na"]');
+    if (t) topNote(`${t.dataset.v} is not part of this web demo`);
+  });
 }

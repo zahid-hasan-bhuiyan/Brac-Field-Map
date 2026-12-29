@@ -46,7 +46,7 @@ Status: Done = in code/, Partial, To do.
 ## Functional
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| F1 | Web view copying the existing dashboard for each role | Owner | Partial (CDO, BM; no BAO; icons approximate) |
+| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO, BM, BAO and CO shells, full pill row; icons/illustration approximated) |
 | F2 | "Field Map" tile on CDO and BM dashboard | Owner | Done |
 | F3 | Real Google map with client and VO pins and my location | Owner | Partial (code ready, not tested with a real key; sketch without key) |
 | F4 | Save a client's location with one tap at the house | Proposed (from Owner's auto-pin) | Done |
@@ -97,7 +97,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
 
 ## Known UI gaps
-Illustration and icons are simpler than the original; hand-heart icon, bell badges, BAO app and extra top pills are missing. Ask the owner for original assets.
+Done in this build: full pill row (Dabi All Apps / CDO / BM / BAO / CO, DCS Web, ERP, Fingerprint, Reset biometric, Reset sample data), BAO and CO phone shells from the screenshot, the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
 
 ## Behaviour
 Desktop: CDO and BM phones side by side. Under 600px: one full-screen app with role pills. Every action gives visible feedback; add toasts, empty, loading and error states.
@@ -166,7 +166,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Proposal + cost sheet written (`09-proposal.md`), demo script below, live demo deployed. Remaining polish:** original icons/illustration, BAO/CO app pill row from the screenshot, real Maps key - needs owner assets (06 open question 6).
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (full pill row, BAO/CO phones, illustration, hand-heart icon, tile labels). Remaining:** original icons/illustration (owner assets, 06 open question 6), real Maps key.
 
 # Acceptance tests
 - CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
@@ -300,15 +300,16 @@ Tested in the browser: list order and route card (3 stops · 0.7 km · ~14 min, 
 
 Not tested: clicking through to real Google Maps, a real phone, 360 px, more than one seeded branch.
 
-## Step 5 status (2026-12-28: proposal + cost sheet + demo script + live deploy done; polish partly open)
+## Step 5 status (2026-12-28: proposal + cost sheet + demo script + live deploy + screenshot polish done)
 Done:
 - **`09-proposal.md`** — client-facing proposal: problem, what is live, rules, architecture, privacy, rollout, success measures, cost sheet (demo / 2-branch pilot / 300 staff / 1,000 staff), timeline, risks, asks. All prices marked as estimates to re-check.
 - **Demo script** in 05: a 12-step, ~7-minute walkthrough with expected results, usable on the live link.
 - **Live deploy** on Render: https://brac-field-map.onrender.com (auto-deploy from `main`; selftest 69/69 before Step 5).
 - **Seed data**: already demo-ready (6 visits, 3 pinned, 1 overdue, 4 gaps, 2 VOs, 4 accounts incl. AM), reset from the app.
+- **Screenshot polish** (`index.html`, `app.css`, `phone.js`, `main.js`): full top pill row — left "Dabi All Apps / CDO / BM / BAO / CO", right "DCS Web (AM/RM) / ERP (web) / Fingerprint device: Connected / Reset biometric / Reset sample data" (ERP and biometric give a "not part of this demo" note; the top-bar reset runs `/api/demo/reset` through a logged-in phone session); BAO and CO phone shells (`StaticApp`, decorative — DCS tile + version footer on BAO, no Field Map, scope = open question 2); the three-seated-people illustration and the hand-heart header icon as SVG approximations; tile labels fixed to one line; darker page background and the "© 2026 BRAC Microfinance" footer. Browser-tested: pill switching (ALL = CDO+BM+BAO, CO/BAO alone), tile/ERP/biometric toasts, top-bar reset ("Sample data reset"), CDO login → Field Map list (stats, rule-5 order, route card) with a clean console; layout verified by DOM rects and the accessibility tree.
 
 Still open for polish (needs owner assets / decisions):
-- Pixel-perfect match to the screenshot: original icons, the three-seated-people illustration, the BAO/CO app pills and the extra top-bar pills ("DABI All Apps", "Fingerprint device: Connected", "Reset biometric") — the mock currently has only the working pills.
+- Original icons and illustration from the DCS app (the SVG versions are close approximations).
 - Real Google Maps key (sketch map until then), real phone camera/GPS test, 360 px device test, storage-full rollback test.
 - Proposal cost numbers need a pricing re-check before sharing outside (Google Maps per-SKU pricing, Render plans, Postgres).
 
@@ -377,7 +378,7 @@ Demo logins: CDO `00000101` / BM `00000201` / AM for the DCS Web panel `00000401
 | Optional landmark and house photo (shrunk to 640 px JPEG) | Live | F17 |
 | CDO's pin appears on the BM phone within 10 s (two phones, one browser) | Live | F14 |
 
-Deliberately not in the demo yet: BAO / CO app, real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, real Maps key (sketch map), route optimisation with real roads, original icons and illustration from the DCS app.
+Deliberately not in the demo yet: Field Map inside the BAO / CO apps (the phone shells are shown, the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, real Maps key (sketch map), route optimisation with real roads, original icons and illustration from the DCS app.
 
 ## 4. How it works (business rules)
 1. **Capture only on a tap.** Accuracy 30 m or better -> "unconfirmed"; worse -> "approximate" and the capture is asked for again on the next visit.
@@ -487,8 +488,13 @@ The demo runs today with zero running cost (Render free plan, sketch map). Every
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css"></head><body>
-<nav class="top roles"><button data-view="ALL">All Apps</button><button data-view="CDO">CDO App</button><button data-view="BM">BM App</button><button data-view="WEB">DCS Web (AM/RM)</button></nav>
-<main class="stage"><div id="CDO"></div><div id="BM"></div><div id="WEB" hidden></div></main>
+<nav class="top"><span class="grp">
+<button class="brand" data-view="ALL">Dabi All Apps</button><button data-view="CDO">CDO App</button><button data-view="BM">BM App</button><button data-view="BAO">BAO App</button><button data-view="CO">CO App</button>
+</span><span class="grp">
+<button data-view="WEB">DCS Web (AM/RM)</button><button data-x="erp">ERP (web)</button><span class="fp">Fingerprint device: Connected</span><button class="rose" data-x="bio">Reset biometric</button><button class="fill" data-x="reset">Reset sample data</button>
+</span></nav>
+<main class="stage"><div id="CDO"></div><div id="BM"></div><div id="BAO"></div><div id="CO"></div><div id="WEB" hidden></div></main>
+<footer class="credit">© 2026 BRAC Microfinance. All rights reserved.</footer>
 <script src="js/config.js"></script><script src="js/store.js"></script><script src="js/map.js"></script><script src="js/phone.js"></script><script src="js/web.js"></script><script src="js/main.js"></script>
 </body></html>
 ````
@@ -496,11 +502,17 @@ The demo runs today with zero running cost (Render free plan, sketch map). Every
 ## code/css/app.css
 ````
 *{box-sizing:border-box;margin:0}
-body{background:#1f1b1f;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
+body{background:#141216;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 [hidden]{display:none!important}
-.top{display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .top button{border:1px solid #e91e78;background:#fff;color:#e91e78;border-radius:20px;padding:5px 14px;font:inherit;cursor:pointer}
 .top .on{background:#e91e78;color:#fff}
+.top .fp{border:1px solid #35b46b;background:#e9f9f0;color:#187a45;border-radius:20px;padding:5px 14px;font-size:12px;white-space:nowrap}
+.top .rose{border-color:#d5122b;color:#d5122b}
+.top .fill{background:#e91e78;color:#fff}
+.topmsg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fff;color:#e91e78;border:1px solid #e91e78;border-radius:20px;padding:7px 18px;font-size:13px;z-index:60;box-shadow:0 6px 20px #0007}
+.credit{color:#e91e78;text-align:center;font-size:12px;padding:4px 0 16px}
 .stage{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;padding-bottom:20px}
 .label{color:#fff;text-align:center;margin-bottom:8px}
 .phone{position:relative;width:360px;height:min(740px,calc(100dvh - 120px));min-height:520px;border:9px solid #0b0b0b;border-radius:38px;overflow:hidden;background:#fbfafa;display:flex;flex-direction:column}
@@ -512,8 +524,8 @@ body{background:#1f1b1f;color:#1d1b1e;font:14px/1.45 "Roboto Slab",serif}
 .body{flex:1;overflow:auto;position:relative}
 .nav{background:#f0ecec;display:flex;justify-content:space-around;padding:6px}
 .center{text-align:center}.pad{padding:14px}
-.tiles{display:grid;grid-template-columns:repeat(2,70px);gap:14px 8px;justify-content:center;margin:28px 0}
-.tile{border:0;background:none;font:12px "Roboto Slab",serif;cursor:pointer;position:relative}
+.tiles{display:grid;grid-template-columns:repeat(2,80px);gap:14px 8px;justify-content:center;margin:28px 0}
+.tile{border:0;background:none;font:11px "Roboto Slab",serif;cursor:pointer;position:relative;white-space:nowrap}
 .tile i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;background:#f0ecec;border:1px solid #cfc8c9;border-radius:6px}
 .tile .ic{width:30px;height:30px}
 .badge{position:absolute;top:-6px;right:0;background:#d5122b;color:#fff;border-radius:9px;font-size:9px;padding:1px 5px}
@@ -532,6 +544,10 @@ small{display:block;color:#6d6468;font-size:12px}
 progress{width:100%;accent-color:#e91e78}
 .pill{background:#d5122b;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .hico{background:#fff;border:1px solid #cfc8c9;border-radius:6px;padding:3px;display:inline-flex}
+.hico.round{border-radius:50%;padding:4px}
+.ill{width:140px;height:86px;display:block;margin:0 auto}
+.ver{background:#fde3ef;color:#c2185b;text-align:center;font-size:11px;line-height:1.6;padding:12px 10px;margin-top:18px}
+.ver b{color:#e91e78}
 .bell{position:relative;display:inline-flex}
 .bell i{position:absolute;top:-5px;right:-7px;background:#d5122b;color:#fff;border-radius:8px;font-size:9px;font-style:normal;padding:0 4px;line-height:1.4}
 .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#1d1b1e;color:#fff;padding:8px 14px;border-radius:18px;font-size:12px;z-index:9;box-shadow:0 4px 12px #0004;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
@@ -575,7 +591,7 @@ h3{font-size:13px;font-weight:600;margin-top:14px}
 .covtable{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e6dfe1;font-size:13px}
 .covtable th,.covtable td{text-align:left;padding:8px 10px;border-bottom:1px solid #efe8ea}
 .covtable th{background:#f0ecec;font-size:11px;color:#6d6468;font-weight:600}
-@media(max-width:600px){body{background:#fbfafa}.top,.label,.status,.nav{display:none}.top.roles{display:flex}.stage{padding:0}.phone{width:100vw;height:calc(100dvh - 54px);border:0;border-radius:0}#WEB{border-radius:0;border:0;min-height:calc(100dvh - 54px)}.wstats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){body{background:#fbfafa}.label,.status,.nav{display:none}.top{padding:6px 8px;gap:6px}.top button,.top .fp{padding:4px 10px;font-size:12px}.stage{padding:0}.phone{width:100vw;height:calc(100dvh - 54px);border:0;border-radius:0}#WEB{border-radius:0;border:0;min-height:calc(100dvh - 54px)}.wstats{grid-template-columns:repeat(2,1fr)}}
 ````
 
 ## code/js/config.js
@@ -1001,9 +1017,26 @@ const ICON = {
   pulse: "M20 8c0-6-8-5-8 0 0-5-8-6-8 0 0 5 8 11 8 11s8-6 8-11M5 11h4l2-3 2 6 2-3h4",
   pin: "M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 7a2 2 0 1 0 0 4a2 2 0 0 0 0-4",
   bell: "M6 17v-6a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",
-  people: "M9 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M3 20q0-6 6-6t6 6M16 6a3 3 0 0 1 0 6M18 15q3 1 3 5"
+  people: "M9 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M3 20q0-6 6-6t6 6M16 6a3 3 0 0 1 0 6M18 15q3 1 3 5",
+  hand: "M12 9.2c-1.1-1.2-4.2-2.4-4.2-4.5 0-2.4 3.1-3.1 4.2-.9 1.1-2.2 4.2-1.5 4.2.9 0 2.1-3.1 3.3-4.2 4.5zM4.5 14.6q0-2.6 2.6-2.6h3.1l2.4 1.8h3.4q3 0 3 3v1.6q0 3-3 3h-9q-3 0-3-3z"
 };
+// Approximation of the DCS illustration (three seated people, the middle one
+// raising a hand). The original artwork is an owner asset (06 open question 6).
+const ILLU = `<svg class="ill" viewBox="0 0 140 86" aria-hidden="true">
+<rect x="31" y="34" width="8" height="22" rx="3" fill="#f2cfa8"/><path d="M14 84q0-30 21-30t21 30z" fill="#4c4c59"/><circle cx="35" cy="26" r="11" fill="#f2cfa8"/><path d="M35 56l5 7-5 13-5-13z" fill="#3f6fa8"/>
+<rect x="110" y="38" width="8" height="20" rx="3" fill="#f6c93f"/><path d="M90 84q0-28 21-28t21 28z" fill="#4c4c59"/><circle cx="114" cy="30" r="11" fill="#f6c93f"/><path d="M114 58l5 7-5 13-5-13z" fill="#3f6fa8"/>
+<rect x="66" y="30" width="8" height="20" rx="3" fill="#f6c93f"/><path d="M48 84q0-36 22-36t22 36z" fill="#5d5d6b"/><circle cx="70" cy="22" r="12" fill="#f6c93f"/><path d="M70 50l6 8-6 15-6-15z" fill="#9a9aa6"/>
+<path d="M89 60q10-16 8-34" stroke="#5d5d6b" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="97" cy="20" r="7.5" fill="#f6c93f"/>
+</svg>`;
 const USERS = { CDO: ["BMFPO Test", "00000101 - Test CDO", "CDO App (BMFPO)", "2 new"], BM: ["BMSM Test", "00000201 - Test BM", "BM App (BMSM)", "1 new"] };
+// BAO and CO are decorative phones copied from the reference screenshot; the
+// scope of Field Map for them is still an open question (06, question 2).
+const STATIC = {
+  BAO: { label: "BAO App", title: "BMSM Test", who: "00000301 - Test BAO", tiles: [["globe", "DCS"]],
+    footer: `<b>BMSM Test Version 2.2.1</b><br>A Product for BRAC Microfinance.<br>Powered by SyncBridge &copy; Q-Soft 2015,2016.<br>All Rights Reserved.` },
+  CO: { label: "CO App", title: "BMFPO Test", who: "00000501 - Test CO",
+    tiles: [["taka", "Collection"], ["globe", "DCS"], ["doc", "E-Approval"], ["pulse", "Field Pulse"]] },
+};
 // Everything shown in the UI goes through esc() before it enters innerHTML.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // House photo: shrink to 640 px JPEG so it fits in localStorage (F17).
@@ -1057,7 +1090,7 @@ function PhoneApp(root, role) {
     const st = S.staff;
     const who = st ? `${esc(st.staff_code)} - ${esc(st.name)}` : USERS[role][1];
     const br = st && st.branch ? `${esc(st.branch.code)} - ${esc(st.branch.name)}` : "0456 - Habigonj Sadar";
-    return `<div class="center pad">${svg(ICON.people).replace('class="ic"', 'class="ic" style="width:72px;height:72px"')}<p>${who}<br>${br}</p>
+    return `<div class="center pad">${ILLU}<p>${who}<br>${br}</p>
     <div class="tiles">${[["taka", "Collection"], ["globe", "DCS"], ["doc", "E-Approval"], ["pulse", "Field Pulse"], ["pin", "Field Map"]].map(([i, t]) =>
       `<button class="tile" ${i === "pin" ? 'data-a="map"' : ""}><i>${svg(ICON[i])}</i>${t}${i === "pin" ? '<span class="badge">new</span>' : ""}</button>`).join("")}</div>
     <p>Last Download Since<br>6 Days, 19 Hours, 14 Minutes</p></div>`;
@@ -1155,7 +1188,7 @@ function PhoneApp(root, role) {
   function render() {
     const gated = S.status === "login" || S.status === "loading" || S.status === "error";
     bar.innerHTML = (screen === "home" || gated)
-      ? `<h1>${USERS[role][0]}</h1><span class="hico">${svg(ICON.people)}</span>${svg(ICON.pulse)}<span class="bell">${svg(ICON.bell)}<i>${role === "CDO" ? 2 : 1}</i></span><b style="color:#e91e78">⋮</b>`
+      ? `<h1>${USERS[role][0]}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}<i>${role === "CDO" ? 2 : 1}</i></span><b style="color:#e91e78">⋮</b>`
       : `<button data-a="back" aria-label="Back">‹</button><h1>${screen === "list" ? "Field Map" : screen === "admit" ? "New admission" : screen === "coverage" ? "Coverage" : screen === "client" && S.find(id)?.type === "VO meeting" ? "VO Profile" : "Client"}</h1>`;
     const top = body.scrollTop;
     const typed = document.activeElement?.id === "admitName" ? document.activeElement.selectionStart : null;
@@ -1245,6 +1278,22 @@ function PhoneApp(root, role) {
   S.note(toast);
   render();
   S.boot();
+  return S;                                  // main.js holds the sessions (top-bar reset)
+}
+
+// Decorative BAO / CO phones: same shell as the screenshot, no Field Map
+// session behind them. Tiles give feedback but open nothing in this demo.
+function StaticApp(root, cfg) {
+  root.innerHTML = `<div class="label">${esc(cfg.label)}</div><div class="phone"><div class="status"><span>12:00</span><span>▾ ◢ 100</span></div>
+  <div class="bar"><h1>${esc(cfg.title)}</h1><span class="hico">${svg(ICON.people)}</span><span class="hico round">${svg(ICON.hand)}</span><span class="bell">${svg(ICON.bell)}</span><b style="color:#e91e78">⋮</b></div>
+  <div class="body"><div class="center pad">${ILLU}<p>${esc(cfg.who)}<br>0456 - Habigonj Sadar</p>
+  <div class="tiles">${cfg.tiles.map(([i, t]) => `<button class="tile" data-x="na" data-v="${esc(t)}"><i>${svg(ICON[i])}</i>${t}</button>`).join("")}</div>
+  <p>Last Download Since<br>6 Days, 19 Hours, 14 Minutes</p>${cfg.footer ? `<div class="ver">${cfg.footer}</div>` : ""}</div></div>
+  <div class="nav"><button>≡</button><button>○</button><button>‹</button></div></div>`;
+  root.addEventListener("click", e => {
+    const t = e.target.closest('[data-x="na"]');
+    if (t) topNote(`${t.dataset.v} is not part of this web demo`);
+  });
 }
 ````
 
@@ -1359,17 +1408,38 @@ function WebApp(root) {
 
 ## code/js/main.js
 ````
-const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); PhoneApp(el, role); return el; });
+const ALL_SET = ["CDO", "BM", "BAO"];           // "Dabi All Apps" shows the three phones of the screenshot; CO has its own pill
+const sessions = {};
+const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); sessions[role] = PhoneApp(el, role); return el; });
+["BAO", "CO"].forEach(v => { const el = document.getElementById(v); StaticApp(el, STATIC[v]); phones.push(el); });
 const webEl = document.getElementById("WEB");
 if (webEl) WebApp(webEl);                          // DCS Web (AM/RM) management view
 const buttons = document.querySelectorAll("[data-view]");
 function view(v) {
-  phones.forEach(p => p.hidden = v !== "ALL" && p.id !== v);
+  phones.forEach(p => p.hidden = v === "ALL" ? !ALL_SET.includes(p.id) : p.id !== v);
   if (webEl) webEl.hidden = v !== "WEB";
   buttons.forEach(b => b.classList.toggle("on", b.dataset.view === v));
 }
 buttons.forEach(b => b.onclick = () => view(b.dataset.view));
 view(innerWidth > 800 ? "ALL" : "CDO");
+// Small message under the top pill row (ERP, biometric, top-bar reset).
+function topNote(m) {
+  let n = document.querySelector(".topmsg");
+  if (!n) { n = document.createElement("div"); n.className = "topmsg"; document.body.append(n); }
+  n.textContent = m; clearTimeout(n._t); n._t = setTimeout(() => n.remove(), 2800);
+}
+document.querySelector(".top").addEventListener("click", e => {
+  const b = e.target.closest("[data-x]"); if (!b) return;
+  const x = b.dataset.x;
+  if (x === "erp") topNote("ERP is a separate BRAC system — not part of this demo");
+  if (x === "bio") topNote("No fingerprint device in the web demo");
+  if (x === "reset") {
+    const s = sessions.CDO && sessions.CDO.status === "ready" ? sessions.CDO
+      : sessions.BM && sessions.BM.status === "ready" ? sessions.BM : null;
+    if (!s) topNote("Log in on a phone first, then reset");
+    else s.reset().then(m => topNote(m));
+  }
+});
 // Real GPS when the browser allows it. A demo position is used only when
 // CONFIG.DEMO_GPS is on, so production never saves a fake location.
 const demoGps = () => { if (CONFIG.DEMO_GPS && !Store.me) Store.locate({ ...Store.HOME, acc: 12, demo: true }); };
