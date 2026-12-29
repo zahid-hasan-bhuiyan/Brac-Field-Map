@@ -194,7 +194,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
 Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
-1. **Dashboard** (30 s): "All Apps" shows the CDO and BM phones exactly like the DCS dashboard; point out the new "Field Map" tile with the "new" badge. Both phones are already logged in (demo account prefilled: CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
+1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO, BM and BAO phones exactly like the DCS dashboard (the BAO phone is a shell with only the DCS tile, as in the screenshot); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
 2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, Open in Google Maps), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere.
 3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
 4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
@@ -252,7 +252,7 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 ```
 - Serves the static app from `code/` and the REST API under `/api` on the same port. SQLite file: `server/fieldmap.db` (created and seeded on first run; "Reset sample data" in the app or `POST /api/demo/reset` reseeds).
 - Login is prefilled in the demo: CDO `00000101` / `1234`, CDO 2 `00000102` / `1234`, BM `00000201` / `1234`, AM for the "DCS Web (AM/RM)" panel `00000401` / `1234`. Wrong PIN shows an inline error; the only tokenless route is `POST /api/auth/login`.
-- Top pills switch the view: "All Apps" (both phones), "CDO App", "BM App", "DCS Web (AM/RM)" (the management panel).
+- Top pills switch the view: "Dabi All Apps" (the three screenshot phones: CDO, BM, BAO), "CDO App", "BM App", "BAO App", "CO App" (decorative shells), "DCS Web (AM/RM)" (the management panel). The right-hand pills are demo helpers: "ERP (web)" and "Reset biometric" show a "not part of this demo" note, "Reset sample data" resets the demo through a logged-in phone, "Fingerprint device: Connected" is a static status pill.
 - Two phones = the CDO and BM panels side by side (each has its own login session, token, row cache and offline queue in localStorage under `fieldmap-v2:*:<role>`).
 - Optional: paste a key in `code/js/config.js` (`CONFIG.MAPS_KEY`) for real Google Maps; without it the sketch map is used. `CONFIG.DEMO_GPS: true` fakes the GPS for the demo and must be `false` in production.
 - The app no longer runs as a pure static folder: without the server it shows "Cannot reach the server" with the run hint. (A static host can still be used for the files, but the API must be pointed at with `CONFIG.API`.)

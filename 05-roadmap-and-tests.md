@@ -31,7 +31,7 @@
 
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
 Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
-1. **Dashboard** (30 s): "All Apps" shows the CDO and BM phones exactly like the DCS dashboard; point out the new "Field Map" tile with the "new" badge. Both phones are already logged in (demo account prefilled: CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
+1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO, BM and BAO phones exactly like the DCS dashboard (the BAO phone is a shell with only the DCS tile, as in the screenshot); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
 2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, Open in Google Maps), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere.
 3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
 4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.

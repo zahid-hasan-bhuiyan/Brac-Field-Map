@@ -7,7 +7,7 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 ```
 - Serves the static app from `code/` and the REST API under `/api` on the same port. SQLite file: `server/fieldmap.db` (created and seeded on first run; "Reset sample data" in the app or `POST /api/demo/reset` reseeds).
 - Login is prefilled in the demo: CDO `00000101` / `1234`, CDO 2 `00000102` / `1234`, BM `00000201` / `1234`, AM for the "DCS Web (AM/RM)" panel `00000401` / `1234`. Wrong PIN shows an inline error; the only tokenless route is `POST /api/auth/login`.
-- Top pills switch the view: "All Apps" (both phones), "CDO App", "BM App", "DCS Web (AM/RM)" (the management panel).
+- Top pills switch the view: "Dabi All Apps" (the three screenshot phones: CDO, BM, BAO), "CDO App", "BM App", "BAO App", "CO App" (decorative shells), "DCS Web (AM/RM)" (the management panel). The right-hand pills are demo helpers: "ERP (web)" and "Reset biometric" show a "not part of this demo" note, "Reset sample data" resets the demo through a logged-in phone, "Fingerprint device: Connected" is a static status pill.
 - Two phones = the CDO and BM panels side by side (each has its own login session, token, row cache and offline queue in localStorage under `fieldmap-v2:*:<role>`).
 - Optional: paste a key in `code/js/config.js` (`CONFIG.MAPS_KEY`) for real Google Maps; without it the sketch map is used. `CONFIG.DEMO_GPS: true` fakes the GPS for the demo and must be `false` in production.
 - The app no longer runs as a pure static folder: without the server it shows "Cannot reach the server" with the run hint. (A static host can still be used for the files, but the API must be pointed at with `CONFIG.API`.)
