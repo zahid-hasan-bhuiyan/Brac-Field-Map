@@ -15,7 +15,7 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 ## Deploy (git + Render)
 - Repo: `https://github.com/zahid-hasan-bhuiyan/Brac-Field-Map` (branch `main`; `.gitignore` keeps `server/*.db` out; secrets never committed).
 - **Live demo: https://brac-field-map.onrender.com** — Render service `Brac-Field-Map` (`srv-dcp1urcs728c73apon80`), Node runtime, free plan, Singapore, auto-deploy on every push to `main`.
-  Render settings: build command `echo no build step needed`, start command `node server/index.js`, health check `/`, env `NODE_VERSION=24` and `FIELDMAP_SECRET` (generated, Render-side only).
+  Render settings: build command `echo no build step needed`, start command `node server/index.js`, health check `/`, env `NODE_VERSION=24`, `FIELDMAP_SECRET` (generated, Render-side only) and `MAPS_KEY` (the Google Maps key). The server renders `/js/config.js` from `MAPS_KEY` when it serves it, so the key never goes into git; the file in the repo stays keyless. Without the variable (or a key pasted locally) the app draws the sketch map.
 - `render.yaml` at the repo root describes the same service (New → Blueprint).
 - Notes for Render: the free plan's disk is wiped on every deploy, so the demo database reseeds itself each deploy (fine for the demo; "Reset sample data" reseeds any time). The service sleeps when idle — the first load after idle takes ~30 s. `CONFIG.MAPS_KEY` stays empty in git (sketch map); paste a key only in the local copy for a real map.
 
@@ -65,7 +65,7 @@ Done:
 
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
-- Real Google Maps key (sketch map until then), real phone camera/GPS test, 360 px device test, storage-full rollback test.
+- Real phone camera/GPS test, 360 px device test, storage-full rollback test. (Real Google Maps: done — the live site renders Google Maps through the `MAPS_KEY` env var; only a local run without the variable shows the sketch map.)
 - Proposal cost numbers need a pricing re-check before sharing outside (Google Maps per-SKU pricing, Render plans, Postgres).
 
 ## Fixed in Step 1

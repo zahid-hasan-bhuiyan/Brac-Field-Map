@@ -166,7 +166,7 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (full pill row, BAO/CO phones, illustration, hand-heart icon, tile labels). Remaining:** original icons/illustration (owner assets, 06 open question 6), real Maps key.
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (full pill row, BAO/CO phones, illustration, hand-heart icon, tile labels), real Google Maps on the live site (key in the Render `MAPS_KEY` env var, never in git). Remaining:** original icons/illustration (owner assets, 06 open question 6).
 
 # Acceptance tests
 - CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
@@ -207,7 +207,7 @@ Setup: open the live link in a browser window wide enough for both phones side b
 11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates.
 12. **Reset** (15 s): "Reset sample data" -> six-row sample day restored.
 
-If asked about the map: the demo uses a sketch map because no Maps key is committed; pasting a key in code/js/config.js switches to the real Google map with the same screens.
+If asked about the map: the live demo shows real Google Maps — the key lives only in the Render environment variable (`MAPS_KEY`), never in the code. A local run without that variable falls back to the sketch map with the same screens.
 
 # Pilot (Proposed)
 Measure search time for 1-2 weeks, then pilot in 2 branches for 4 weeks and compare.
@@ -260,7 +260,7 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 ## Deploy (git + Render)
 - Repo: `https://github.com/zahid-hasan-bhuiyan/Brac-Field-Map` (branch `main`; `.gitignore` keeps `server/*.db` out; secrets never committed).
 - **Live demo: https://brac-field-map.onrender.com** — Render service `Brac-Field-Map` (`srv-dcp1urcs728c73apon80`), Node runtime, free plan, Singapore, auto-deploy on every push to `main`.
-  Render settings: build command `echo no build step needed`, start command `node server/index.js`, health check `/`, env `NODE_VERSION=24` and `FIELDMAP_SECRET` (generated, Render-side only).
+  Render settings: build command `echo no build step needed`, start command `node server/index.js`, health check `/`, env `NODE_VERSION=24`, `FIELDMAP_SECRET` (generated, Render-side only) and `MAPS_KEY` (the Google Maps key). The server renders `/js/config.js` from `MAPS_KEY` when it serves it, so the key never goes into git; the file in the repo stays keyless. Without the variable (or a key pasted locally) the app draws the sketch map.
 - `render.yaml` at the repo root describes the same service (New → Blueprint).
 - Notes for Render: the free plan's disk is wiped on every deploy, so the demo database reseeds itself each deploy (fine for the demo; "Reset sample data" reseeds any time). The service sleeps when idle — the first load after idle takes ~30 s. `CONFIG.MAPS_KEY` stays empty in git (sketch map); paste a key only in the local copy for a real map.
 
@@ -310,7 +310,7 @@ Done:
 
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
-- Real Google Maps key (sketch map until then), real phone camera/GPS test, 360 px device test, storage-full rollback test.
+- Real phone camera/GPS test, 360 px device test, storage-full rollback test. (Real Google Maps: done — the live site renders Google Maps through the `MAPS_KEY` env var; only a local run without the variable shows the sketch map.)
 - Proposal cost numbers need a pricing re-check before sharing outside (Google Maps per-SKU pricing, Render plans, Postgres).
 
 ## Fixed in Step 1
@@ -378,7 +378,7 @@ Demo logins: CDO `00000101` / BM `00000201` / AM for the DCS Web panel `00000401
 | Optional landmark and house photo (shrunk to 640 px JPEG) | Live | F17 |
 | CDO's pin appears on the BM phone within 10 s (two phones, one browser) | Live | F14 |
 
-Deliberately not in the demo yet: Field Map inside the BAO / CO apps (the phone shells are shown, the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, real Maps key (sketch map), route optimisation with real roads, original icons and illustration from the DCS app.
+Deliberately not in the demo yet: Field Map inside the BAO / CO apps (the phone shells are shown, the scope is open question 2), real DCS integration (unknown APIs, open question), AM/RM web extras beyond coverage, route optimisation with real roads, original icons and illustration from the DCS app. (The live demo already renders real Google Maps; the key is kept server-side as an environment variable.)
 
 ## 4. How it works (business rules)
 1. **Capture only on a tap.** Accuracy 30 m or better -> "unconfirmed"; worse -> "approximate" and the capture is asked for again on the next visit.
@@ -596,7 +596,9 @@ h3{font-size:13px;font-weight:600;margin-top:14px}
 
 ## code/js/config.js
 ````
-// MAPS_KEY: paste a Maps Demo Key here (never commit a real key).
+// MAPS_KEY: the server injects its MAPS_KEY environment variable into this
+// file when it serves /js/config.js, so a real key never goes into git. For a
+// local test you can also paste a key between the quotes — never commit it.
 // DEMO_GPS: true only for the demo. Set false in production, otherwise a fake
 // position can be saved when the browser denies or delays location access.
 // API: "" means the page and the API share one origin (the demo server serves
@@ -1846,6 +1848,18 @@ function readBody(req) {
 
 function serveStatic(req, res) {
   const url = decodeURIComponent((req.url || "/").split("?")[0]);
+  // The Maps key never lives in git: /js/config.js is rendered from the
+  // MAPS_KEY environment variable when one is set (the file stays keyless;
+  // a key pasted into the file locally still works without the variable).
+  if (url === "/js/config.js") {
+    return fs.readFile(path.join(CODE_DIR, "js", "config.js"), "utf8", (e, src) => {
+      if (e) return fail(res, 404, "not_found", "Not found");
+      const key = process.env.MAPS_KEY || "";
+      const out = key ? src.replace(/MAPS_KEY:\s*"[^"]*"/, "MAPS_KEY: " + JSON.stringify(key)) : src;
+      res.writeHead(200, { "Content-Type": MIME[".js"], "Cache-Control": "no-cache" });
+      res.end(out);
+    });
+  }
   let file = path.normalize(path.join(CODE_DIR, url === "/" ? "index.html" : url));
   if (file !== CODE_DIR && !file.startsWith(CODE_DIR + path.sep)) return fail(res, 403, "forbidden", "Forbidden");
   fs.stat(file, (err, st) => {

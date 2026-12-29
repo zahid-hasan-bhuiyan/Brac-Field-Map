@@ -3,7 +3,7 @@
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (full pill row, BAO/CO phones, illustration, hand-heart icon, tile labels). Remaining:** original icons/illustration (owner assets, 06 open question 6), real Maps key.
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (full pill row, BAO/CO phones, illustration, hand-heart icon, tile labels), real Google Maps on the live site (key in the Render `MAPS_KEY` env var, never in git). Remaining:** original icons/illustration (owner assets, 06 open question 6).
 
 # Acceptance tests
 - CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
@@ -44,7 +44,7 @@ Setup: open the live link in a browser window wide enough for both phones side b
 11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates.
 12. **Reset** (15 s): "Reset sample data" -> six-row sample day restored.
 
-If asked about the map: the demo uses a sketch map because no Maps key is committed; pasting a key in code/js/config.js switches to the real Google map with the same screens.
+If asked about the map: the live demo shows real Google Maps — the key lives only in the Render environment variable (`MAPS_KEY`), never in the code. A local run without that variable falls back to the sketch map with the same screens.
 
 # Pilot (Proposed)
 Measure search time for 1-2 weeks, then pilot in 2 branches for 4 weeks and compare.
