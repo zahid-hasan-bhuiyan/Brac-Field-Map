@@ -1,17 +1,19 @@
-const ALL_SET = ["CDO", "BM"];                   // "Dabi All Apps" shows the two working phones
+// One phone on screen at a time; the top tabs switch its role (CDO <-> BM)
+// and "DCS Web (AM/RM)" swaps in the management panel. Both sessions stay
+// alive in the background so the 10 s poll keeps them in sync.
 const sessions = {};
 const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); sessions[role] = PhoneApp(el, role); return el; });
 const webEl = document.getElementById("WEB");
 if (webEl) WebApp(webEl);                          // DCS Web (AM/RM) management view
 const buttons = document.querySelectorAll("[data-view]");
 function view(v) {
-  phones.forEach(p => p.hidden = v === "ALL" ? !ALL_SET.includes(p.id) : p.id !== v);
+  phones.forEach(p => p.hidden = p.id !== v);
   if (webEl) webEl.hidden = v !== "WEB";
   buttons.forEach(b => b.classList.toggle("on", b.dataset.view === v));
 }
 buttons.forEach(b => b.onclick = () => view(b.dataset.view));
-view(innerWidth > 800 ? "ALL" : "CDO");
-// Small message under the top pill row (ERP, biometric, top-bar reset).
+view("CDO");
+// Small message under the top pill row (top-bar reset).
 function topNote(m) {
   let n = document.querySelector(".topmsg");
   if (!n) { n = document.createElement("div"); n.className = "topmsg"; document.body.append(n); }

@@ -46,7 +46,7 @@ Status: Done = in code/, Partial, To do.
 ## Functional
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| F1 | Web view copying the existing dashboard for each role | Owner | Done (CDO and BM phones side by side; top bar simplified to Dabi All Apps / DCS Web / Reset sample data on the owner's decision; icons/illustration approximated) |
+| F1 | Web view copying the existing dashboard for each role | Owner | Done (one phone at a time behind CDO App (BMFPO) / BM App (BMSM) tabs; top bar = those two + DCS Web (AM/RM) + Reset sample data on the owner's decision; icons/illustration approximated) |
 | F2 | "Field Map" tile on CDO and BM dashboard | Owner | Done |
 | F3 | Real Google map with client and VO pins and my location | Owner | Partial (code ready, not tested with a real key; sketch without key) |
 | F4 | Save a client's location with one tap at the house | Proposed (from Owner's auto-pin) | Done |
@@ -80,7 +80,7 @@ Dark page. Top left pills: "Dabi All Apps" (active), "CDO App", "BM App", "BAO A
 2. "BM App (BMSM)" with "1 new"; title "BMSM Test"; bell badge 1; "00000201 - Test BM".
 3. "BAO App"; title "BMSM Test"; "00000301 - Test BAO"; only a DCS tile; footer: "BMSM Test Version 2.2.1 / A Product for BRAC Microfinance. / Powered by SyncBridge © Q-Soft 2015,2016. / All Rights Reserved."
 
-Our build (owner decision, 2026-12-29): the top bar keeps only three buttons — "Dabi All Apps" (the CDO and BM phones; it is also the way back from the DCS Web panel), "DCS Web (AM/RM)" and "Reset sample data" (filled pink). The individual role pills (CDO / BM / BAO / CO), "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed, and the decorative BAO / CO phone shells with them (Field Map scope for BAO / CO stays open question 2 in 06).
+Our build (owner decision, 2026-12-29, revised the same day): the top bar keeps four buttons — two role tabs "CDO App (BMFPO)" and "BM App (BMSM)" (one phone on screen at a time, the tab switches its role; this is also the way back from the DCS Web panel), "DCS Web (AM/RM)" and "Reset sample data" (filled pink). "Dabi All Apps", the BAO / CO role pills, "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed, and the decorative BAO / CO phone shells with them (Field Map scope for BAO / CO stays open question 2 in 06). Both phone sessions stay alive in the background, so the 10 s poll keeps them in sync while you switch tabs.
 
 Each phone: pink status bar (12:00, location, wifi, signal, battery 100); light grey header with dark slab-serif title and pink icons (group in white square, hand with heart in circle, bell, vertical dots); illustration of three seated people; staff line and "0456 - Habigonj Sadar"; 2-column square tiles (Collection with taka sign, DCS globe, E-Approval receipt in filled pink circle, Field Pulse heart with pulse); "Last Download Since / 6 Days, 19 Hours, 14 Minutes"; Android nav bar (menu, home circle, back).
 
@@ -99,7 +99,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with purple VO, pink client and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
 
 ## Known UI gaps
-Done in this build: the simplified top bar (Dabi All Apps / DCS Web (AM/RM) / Reset sample data — owner decision, see above), the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
+Done in this build: the simplified top bar (CDO App (BMFPO) / BM App (BMSM) tabs + DCS Web (AM/RM) + Reset sample data — owner decision, see above), the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
 
 ## Behaviour
 Desktop: CDO and BM phones side by side. Under 600px: one full-screen app with role pills. Every action gives visible feedback; add toasts, empty, loading and error states.
@@ -170,10 +170,10 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 2. Capture complete: admission flow, VO profile and pin, photo (optional), wrong-pin and review rules as in 04, toasts and error states. Built and browser-tested (see 07); photo needs a real-phone camera check.
 3. Real live: backend, database, login, two-phone sync, offline queue, hosting. Built and browser-tested (see 07): `server/index.js` (zero npm deps, SQLite), login + roles, server as source of truth, FIFO offline queue with idempotent replay, 10 s poll + online event for two-phone sync. Hosting: any Node host (or keep running it on the demo laptop); the app no longer runs without the server.
 4. Route and management: visit order/route, BM coverage and exceptions, AM/RM web map with overdue layer. Built and browser-tested (see 07): rule 5 list order, "Today's route" card with a multi-stop Google Maps link, BM coverage screen (tap "Branch pinned"), "DCS Web (AM/RM)" panel with coverage table, gaps and overdue lists and map layer toggles.
-5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (illustration, hand-heart icon, tile labels), real Google Maps on the live site (key in the Render `MAPS_KEY` env var, never in git), top bar simplified to "Dabi All Apps / DCS Web (AM/RM) / Reset sample data" with the BAO / CO shells removed (owner decision). Remaining:** original icons/illustration (owner assets, 06 open question 6).
+5. Demo and proposal: polish to match the screenshot, seed data, demo script, proposal document, cost sheet. **Done: proposal + cost sheet (`09-proposal.md`), demo script below, live deploy, screenshot polish (illustration, hand-heart icon, tile labels), real Google Maps on the live site (key in the Render `MAPS_KEY` env var, never in git), top bar simplified to "CDO App (BMFPO) / BM App (BMSM) role tabs + DCS Web (AM/RM) / Reset sample data" (one phone at a time, BAO / CO shells removed — owner decision). Remaining:** original icons/illustration (owner assets, 06 open question 6).
 
 # Acceptance tests
-- CDO saves a client pin on phone A; BM sees it on phone B within 10 s. — Pass (two phones in one browser, server + poll; also after an offline queue drains).
+- CDO saves a client pin on the CDO tab; BM sees it on the BM tab within 10 s. — Pass (two roles in one browser, server + poll; also after an offline queue drains).
 - Saving takes at most 2 taps and no typing. — Pass (Step 1/2).
 - With GPS denied or network off, collection still saves. — Pass (server down: visit + pin queued locally, banner shown, nothing blocked).
 - Offline pin syncs once, without duplicates. — Pass (request_id idempotency: selftest "same request_id never saves twice" + queue replay after restart).
@@ -200,17 +200,17 @@ HTTPS, hashed PINs, token expiry, role checks on the server, access log, input v
 - Not tested: real Maps key (route opens Google Maps but was not clicked through), a real phone, 360 px, multi-branch sample data (only one branch is seeded).
 
 # Demo script (live: https://brac-field-map.onrender.com, ~7 minutes)
-Setup: open the live link in a browser window wide enough for both phones side by side; click "Reset sample data" on the CDO phone if the day looks used (or wait: the free host may take ~30 s to wake).
-1. **Dashboard** (30 s): "Dabi All Apps" shows the CDO and BM phones side by side (the top bar has only "Dabi All Apps", "DCS Web (AM/RM)" and "Reset sample data"); point out the new "Field Map" tile with the "new" badge on the CDO phone. Both working phones log in with the prefilled demo account (CDO 00000101 / BM 00000201; DCS Web 00000401; PIN 1234).
+Setup: open the live link (the top bar has four buttons: "CDO App (BMFPO)", "BM App (BMSM)", "DCS Web (AM/RM)", "Reset sample data"); one phone is on screen at a time and the two role tabs switch it, so log in on the CDO tab first, then on the BM tab. Click "Reset sample data" if the day looks used (or wait: the free host may take ~30 s to wake).
+1. **Dashboard** (30 s): the CDO App (BMFPO) tab shows the CDO phone exactly like the DCS dashboard; point out the new "Field Map" tile with the "new" badge. Log in with the prefilled demo account (CDO 00000101, BM 00000201, DCS Web 00000401; PIN 1234) — switch to "BM App (BMSM)" to log the BM in too, then back to CDO. Both sessions stay alive in the background.
 2. **Field Map list** (45 s): tap Field Map on the CDO phone -> map, three cards (visits left, no pin, branch pinned 43%), "Today's route" card (3 stops, 0.7 km, **Start route**), then the list: Shapla VO 9:00, Koruna VO 10:30, Amena (overdue), Salma, Rahima, Nasima. Order is rule 5; no typing anywhere. **Start route** draws the blue route line **along the roads** (OpenStreetMap, "3 stops · 3.1 km by road · about 7 min") with the first-stop direction and the ordered legs — directions stay inside the app ("Open in Google Maps" is only a fallback). Tap the blue dot (or the round button at the map's right) -> the map jumps back to your position.
 3. **Collection still saves** (45 s): open Amena -> "Collection saved" (or Visit done) -> toast; the screen shows the pin is unconfirmed; a sheet asks "save a location?" if there was no pin. Explain N4: no GPS / no network / no pin never blocks a collection.
 4. **One-tap capture** (60 s): open Rahima (no pin) -> "Save location here" -> sheet with GPS accuracy, landmark chips (Mosque / School / Pond / Bazar), optional photo -> Save location -> toast "Location saved". 2 taps, no typing.
-5. **BM sees it live** (40 s): look at the BM phone (10 s poll) -> Rahima appears with the new pin; BM's stat card "Branch pinned" went up; BM does not see Collection rows (CDO's job) but sees the same branch coverage.
-6. **Moved pin -> exceptions** (90 s): back to Salma on the CDO phone -> "Pin is wrong" -> Save location -> toast "sent to BM for review"; on the BM phone the review card appears with Accept / Redo. Tap **Redo** -> old pin is kept active, the CDO card shows "BM: redo pin". (Optional: capture again and tap **Accept** -> confirmed.)
+5. **BM sees it live** (40 s): tap the "BM App (BMSM)" tab (10 s poll) -> Rahima appears with the new pin; BM's stat card "Branch pinned" went up; BM does not see Collection rows (CDO's job) but sees the same branch coverage. Tap "CDO App (BMFPO)" to go back.
+6. **Moved pin -> exceptions** (90 s): back to Salma on the CDO tab -> "Pin is wrong" -> Save location -> toast "sent to BM for review"; switch to the BM tab, the review card appears with Accept / Redo. Tap **Redo** -> old pin is kept active, switch back, the CDO card shows "BM: redo pin". (Optional: capture again and tap **Accept** -> confirmed.)
 7. **Visit confirms the pin** (45 s): open Amena (pin captured yesterday, 39 m away) -> "Visit done" -> toast -> tag turns **confirmed** (rule 2: only a visit on another day confirms). On a pin captured today the visit does not confirm it.
-8. **Route** (30 s): back on the Field Map list -> "Today's route" -> "Open in Google Maps" opens the multi-stop two-wheeler route in Google Maps.
-9. **Coverage for the BM** (40 s): tap "Branch pinned" on the BM phone -> Coverage screen: 43%, 3/7 have a pin, 1 overdue, pins waiting for review, weak (overdue) areas and gaps (no pin yet) lists.
-10. **DCS Web (AM/RM)** (60 s): click the "DCS Web (AM/RM)" pill -> log in (00000401 / 1234) -> four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, branch table, overdue and gap lists. Toggle the layers. Log out.
+8. **Route** (30 s): back on the Field Map list -> "Today's route" -> **Start route** draws the road-following line in the app; "Open in Google Maps" (the small link on the card) opens the multi-stop route in Google Maps as a fallback.
+9. **Coverage for the BM** (40 s): switch to the BM tab, tap "Branch pinned" -> Coverage screen: 43%, 3/7 have a pin, 1 overdue, pins waiting for review, weak (overdue) areas and gaps (no pin yet) lists.
+10. **DCS Web (AM/RM)** (60 s): click the "DCS Web (AM/RM)" pill -> log in (00000401 / 1234) -> four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with pink pinned and red overdue markers, branch table, overdue and gap lists. Toggle the layers. Log out, then click "CDO App (BMFPO)" to come back.
 11. **Offline** (45 s): (local demo only) stop the server, do a visit on the CDO phone -> banner "Offline - saved on this phone, will sync automatically"; start the server -> "Synced" toast, queue drains, no duplicates. The map keeps the area you were looking at and shows the "Offline - showing the last map area" badge while the network is down (service worker).
 12. **Reset** (15 s): "Reset sample data" -> six-row sample day restored.
 
@@ -259,7 +259,7 @@ node server/index.js        # Node 24, no npm install (node:http + node:sqlite +
 ```
 - Serves the static app from `code/` and the REST API under `/api` on the same port. SQLite file: `server/fieldmap.db` (created and seeded on first run; "Reset sample data" in the app or `POST /api/demo/reset` reseeds).
 - Login is prefilled in the demo: CDO `00000101` / `1234`, CDO 2 `00000102` / `1234`, BM `00000201` / `1234`, AM for the "DCS Web (AM/RM)" panel `00000401` / `1234`. Wrong PIN shows an inline error; the only tokenless route is `POST /api/auth/login`.
-- Top pills switch the view: "Dabi All Apps" (the CDO and BM phones — also the way back from the DCS Web panel), "DCS Web (AM/RM)" (the management panel) and "Reset sample data" (filled pink; resets the demo through a logged-in phone session). The role pills (CDO / BM / BAO / CO), "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed on the owner's decision (2026-12-29), together with the decorative BAO / CO phone shells.
+- Top bar (owner decision, 2026-12-29): four buttons — the role tabs "CDO App (BMFPO)" and "BM App (BMSM)" (one phone on screen at a time; the tab switches the role and is also the way back from the DCS Web panel), "DCS Web (AM/RM)" (the management panel) and "Reset sample data" (filled pink; resets the demo through a logged-in phone session). "Dabi All Apps", the BAO / CO role pills, "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed, together with the decorative BAO / CO phone shells. Both phone sessions stay alive in the background so the 10 s poll keeps them in sync while you switch tabs.
 - Two phones = the CDO and BM panels side by side (each has its own login session, token, row cache and offline queue in localStorage under `fieldmap-v2:*:<role>`).
 - Optional: paste a key in `code/js/config.js` (`CONFIG.MAPS_KEY`) for real Google Maps; without it the sketch map is used. `CONFIG.DEMO_GPS: true` fakes the GPS for the demo and must be `false` in production.
 - The app no longer runs as a pure static folder: without the server it shows "Cannot reach the server" with the run hint. (A static host can still be used for the files, but the API must be pointed at with `CONFIG.API`.)
@@ -319,7 +319,7 @@ Done:
 
 - **In-app direction + map recenter** (`map.js`, `phone.js`, `app.css`): tapping the blue "me" dot or the new round recenter button (map bottom-right) centres the map on the current position. "Navigate" on a client profile and the route card's "Start route" open an in-app Navigate screen — the route drawn as a blue line **along real roads** (geometry fetched from OSRM / OpenStreetMap: free, no key, no billing; cached per path so the poll never refetches), a direction box with the compass bearing, by-road distance and duration ("Head west · 967 m by road · about 2 min · route along roads (OpenStreetMap)"), the ordered legs with per-leg bearings for the whole day, and "Open in Google Maps" kept as the turn-by-turn fallback. When OSRM is unreachable (offline, quota) the screen says "road route not available — straight line" and draws the straight line instead. Browser-tested: recenter button and blue-dot tap both return the centre (24.394/91.435 → 24.374/91.415), road route 90 geometry points / 3.1 km by road for the day and 29 points / 967 m for one client, blocked-OSRM fallback to the straight line with the note, navigate back-chain (list → route → list, client → navigate → client → list), console clean.
 
-- **Top bar simplified** (owner decision, 2026-12-29): only "Dabi All Apps" (CDO + BM phones; also the way back from DCS Web), "DCS Web (AM/RM)" and "Reset sample data" remain. Removed: the CDO / BM / BAO / CO role pills, "ERP (web)", the Fingerprint status pill, "Reset biometric", and with them the decorative `StaticApp` BAO / CO phones (`STATIC`, `StaticApp`, the `#BAO` / `#CO` divs and their CSS). `ALL_SET` is now `["CDO", "BM"]`; Field Map scope for BAO / CO stays open question 2 in 06. Browser-tested on a fresh tab: three pills only, ALL = CDO + BM, DCS Web switch and back, CDO login → Field Map list (3 stats / 6 cards / route card), BM home, top-bar reset ("Sample data reset"), no leftover `StaticApp` / `STATIC` globals, console clean.
+- **Top bar simplified** (owner decision, 2026-12-29, revised the same day): four buttons only — role tabs "CDO App (BMFPO)" / "BM App (BMSM)" (one phone at a time; also the way back from DCS Web), "DCS Web (AM/RM)" and "Reset sample data". Removed: "Dabi All Apps", the individual CDO / BM / BAO / CO pills, "ERP (web)", the Fingerprint status pill, "Reset biometric", and with them the decorative `StaticApp` BAO / CO phones (`STATIC`, `StaticApp`, the `#BAO` / `#CO` divs and their CSS); `ALL_SET` and the "ALL" view are gone (`view(v)` now shows exactly one phone). Field Map scope for BAO / CO stays open question 2 in 06. Browser-tested locally and on a fresh tab: four buttons, CDO default, BM tab (login + Field Map list), back via the CDO tab, DCS Web switch and back, CDO Field Map list (3 stats / 6 cards / route card), top-bar reset ("Sample data reset"), no leftover `StaticApp` / `STATIC` / `ALL_SET`, console clean.
 
 Still open for polish (needs owner assets / decisions):
 - Original icons and illustration from the DCS app (the SVG versions are close approximations).
@@ -502,7 +502,7 @@ The demo runs today with zero running cost (Render free plan, sketch map). Every
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css"></head><body>
 <nav class="top"><span class="grp">
-<button class="brand" data-view="ALL">Dabi All Apps</button>
+<button data-view="CDO">CDO App (BMFPO)</button><button data-view="BM">BM App (BMSM)</button>
 </span><span class="grp">
 <button data-view="WEB">DCS Web (AM/RM)</button><button class="fill" data-x="reset">Reset sample data</button>
 </span></nav>
@@ -1566,20 +1566,22 @@ function WebApp(root) {
 
 ## code/js/main.js
 ````
-const ALL_SET = ["CDO", "BM"];                   // "Dabi All Apps" shows the two working phones
+// One phone on screen at a time; the top tabs switch its role (CDO <-> BM)
+// and "DCS Web (AM/RM)" swaps in the management panel. Both sessions stay
+// alive in the background so the 10 s poll keeps them in sync.
 const sessions = {};
 const phones = ["CDO", "BM"].map(role => { const el = document.getElementById(role); sessions[role] = PhoneApp(el, role); return el; });
 const webEl = document.getElementById("WEB");
 if (webEl) WebApp(webEl);                          // DCS Web (AM/RM) management view
 const buttons = document.querySelectorAll("[data-view]");
 function view(v) {
-  phones.forEach(p => p.hidden = v === "ALL" ? !ALL_SET.includes(p.id) : p.id !== v);
+  phones.forEach(p => p.hidden = p.id !== v);
   if (webEl) webEl.hidden = v !== "WEB";
   buttons.forEach(b => b.classList.toggle("on", b.dataset.view === v));
 }
 buttons.forEach(b => b.onclick = () => view(b.dataset.view));
-view(innerWidth > 800 ? "ALL" : "CDO");
-// Small message under the top pill row (ERP, biometric, top-bar reset).
+view("CDO");
+// Small message under the top pill row (top-bar reset).
 function topNote(m) {
   let n = document.querySelector(".topmsg");
   if (!n) { n = document.createElement("div"); n.className = "topmsg"; document.body.append(n); }

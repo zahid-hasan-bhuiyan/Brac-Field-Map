@@ -6,7 +6,7 @@ Dark page. Top left pills: "Dabi All Apps" (active), "CDO App", "BM App", "BAO A
 2. "BM App (BMSM)" with "1 new"; title "BMSM Test"; bell badge 1; "00000201 - Test BM".
 3. "BAO App"; title "BMSM Test"; "00000301 - Test BAO"; only a DCS tile; footer: "BMSM Test Version 2.2.1 / A Product for BRAC Microfinance. / Powered by SyncBridge © Q-Soft 2015,2016. / All Rights Reserved."
 
-Our build (owner decision, 2026-12-29): the top bar keeps only three buttons — "Dabi All Apps" (the CDO and BM phones; it is also the way back from the DCS Web panel), "DCS Web (AM/RM)" and "Reset sample data" (filled pink). The individual role pills (CDO / BM / BAO / CO), "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed, and the decorative BAO / CO phone shells with them (Field Map scope for BAO / CO stays open question 2 in 06).
+Our build (owner decision, 2026-12-29, revised the same day): the top bar keeps four buttons — two role tabs "CDO App (BMFPO)" and "BM App (BMSM)" (one phone on screen at a time, the tab switches its role; this is also the way back from the DCS Web panel), "DCS Web (AM/RM)" and "Reset sample data" (filled pink). "Dabi All Apps", the BAO / CO role pills, "ERP (web)", the Fingerprint status pill and "Reset biometric" were removed, and the decorative BAO / CO phone shells with them (Field Map scope for BAO / CO stays open question 2 in 06). Both phone sessions stay alive in the background, so the 10 s poll keeps them in sync while you switch tabs.
 
 Each phone: pink status bar (12:00, location, wifi, signal, battery 100); light grey header with dark slab-serif title and pink icons (group in white square, hand with heart in circle, bell, vertical dots); illustration of three seated people; staff line and "0456 - Habigonj Sadar"; 2-column square tiles (Collection with taka sign, DCS globe, E-Approval receipt in filled pink circle, Field Pulse heart with pulse); "Last Download Since / 6 Days, 19 Hours, 14 Minutes"; Android nav bar (menu, home circle, back).
 
@@ -25,7 +25,7 @@ Pink #E91E78, header grey #F0ECEC, body #FBFAFA, ink #1D1B1E, border #CFC8C9, ba
 9. DCS Web (AM/RM) (Step 4, top pill): wide panel — login (`00000401` / `1234`), four stat cards, layer chips (Pinned points / Overdue / No-pin gaps), map with purple VO, pink client and red overdue markers, all-branches table, overdue and gap lists, Refresh and Log out. To do: AM/RM web dashboard extras from Step 5 polish.
 
 ## Known UI gaps
-Done in this build: the simplified top bar (Dabi All Apps / DCS Web (AM/RM) / Reset sample data — owner decision, see above), the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
+Done in this build: the simplified top bar (CDO App (BMFPO) / BM App (BMSM) tabs + DCS Web (AM/RM) + Reset sample data — owner decision, see above), the three-seated-people illustration and the hand-heart header icon (approximated in SVG). Still open: the original icons and illustration from the DCS app — ask the owner for the assets (06 open question 6).
 
 ## Behaviour
 Desktop: CDO and BM phones side by side. Under 600px: one full-screen app with role pills. Every action gives visible feedback; add toasts, empty, loading and error states.
