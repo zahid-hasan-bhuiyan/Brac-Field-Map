@@ -395,6 +395,18 @@ function readBody(req) {
 
 function serveStatic(req, res) {
   const url = decodeURIComponent((req.url || "/").split("?")[0]);
+  // The Maps key never lives in git: /js/config.js is rendered from the
+  // MAPS_KEY environment variable when one is set (the file stays keyless;
+  // a key pasted into the file locally still works without the variable).
+  if (url === "/js/config.js") {
+    return fs.readFile(path.join(CODE_DIR, "js", "config.js"), "utf8", (e, src) => {
+      if (e) return fail(res, 404, "not_found", "Not found");
+      const key = process.env.MAPS_KEY || "";
+      const out = key ? src.replace(/MAPS_KEY:\s*"[^"]*"/, "MAPS_KEY: " + JSON.stringify(key)) : src;
+      res.writeHead(200, { "Content-Type": MIME[".js"], "Cache-Control": "no-cache" });
+      res.end(out);
+    });
+  }
   let file = path.normalize(path.join(CODE_DIR, url === "/" ? "index.html" : url));
   if (file !== CODE_DIR && !file.startsWith(CODE_DIR + path.sep)) return fail(res, 403, "forbidden", "Forbidden");
   fs.stat(file, (err, st) => {
